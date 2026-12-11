@@ -289,6 +289,7 @@ function openQuickView(models, index, site, d, dark = false) {
     modal.querySelector('.prev')?.addEventListener('click', () => show(current - 1));
     modal.querySelector('.next')?.addEventListener('click', () => show(current + 1));
     modal.querySelectorAll('.qv-thumb').forEach(t => t.addEventListener('click', () => show(+t.dataset.i)));
+    if (gallery.length > 1) onSwipe(modal.querySelector('.qv-stage'), (dir) => show(current + dir));
     modal.onkeydown = (e) => {
         if (e.key === 'ArrowLeft') show(current - 1);
         if (e.key === 'ArrowRight') show(current + 1);
@@ -383,6 +384,22 @@ function renderProduct(data, h) {
         if (e.key === 'ArrowRight') show(current + 1);
     });
     wheelToHorizontal(thumbs);
+    if (gallery.length > 1) onSwipe($('stage'), (dir) => show(current + dir));
+}
+
+/* --------------------------------------------------------------------------
+   Touch: swipe a gallery left or right to change the image
+   -------------------------------------------------------------------------- */
+function onSwipe(el, cb) {
+    if (!el) return;
+    let x0 = null, y0 = 0;
+    el.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx < 0 ? 1 : -1);
+    }, { passive: true });
 }
 
 /* --------------------------------------------------------------------------
@@ -444,7 +461,7 @@ function openModal(html, extraClass = '') {
     modal.hidden = false;
     document.body.classList.add('no-scroll');
     requestAnimationFrame(() => modal.classList.add('open'));
-    modal.querySelector('.modal-close').focus();
+    modal.querySelector('.modal-close').focus({ preventScroll: true, focusVisible: false });
     modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
     FX.bind(modal);
 }
