@@ -1,16 +1,171 @@
-// Component: Generates Project Card HTML dynamically
-function createCard(project) {
-    return `
-        <a href="${project.url}" class="card-link">
-            <div class="card">
-                <div class="card-img-holder">
-                    <img src="${project.image}" alt="${project.title}">
+/* ==========================================================================
+   CGArc Studio — HTML templates
+   Every piece of text comes from data/portfolio.json.
+   ========================================================================== */
+
+function esc(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+const ICONS = {
+    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    external: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 4.3 18.3 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.5 13 2 11.6c-1-.3-1-1 .2-1.5L20.1 3c.8-.3 1.6.2 1.3 1.3z"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3z"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
+    up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>'
+};
+
+const Components = {
+    header(site, current) {
+        const links = site.nav.map(item => {
+            const active = current && (item.href.includes(`id=${current}`) || item.href === `${current}.html`) ? ' aria-current="page"' : '';
+            return `<li><a href="${esc(item.href)}"${active}>${esc(item.label)}</a></li>`;
+        }).join('');
+        return `
+            <div class="header-inner wrap">
+                <a class="brand" href="index.html" aria-label="${esc(site.brand.name)} home">
+                    <img src="${esc(site.brand.logo)}" alt="" width="36" height="36">
+                    <span>${esc(site.brand.name)}</span>
+                </a>
+                <nav class="main-nav" id="mainNav" aria-label="Main">
+                    <ul>${links}</ul>
+                    <a class="btn btn-small btn-ghost nav-button" href="${esc(site.nav_button.href)}" data-magnet>${esc(site.nav_button.label)}</a>
+                </nav>
+                <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu">
+                    <span></span><span></span>
+                </button>
+            </div>`;
+    },
+
+    footer(site) {
+        const c = site.contact;
+        const aboutLink = site.nav.find(n => n.href.includes('about'));
+        const socials = c.socials.map(s => `
+            <a class="social" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.name)}" data-magnet>${ICONS[s.icon] || ''}</a>`).join('');
+        const divisionLinks = site.divisions.map(d =>
+            `<li><a href="division.html?id=${esc(d.id)}" style="--accent:${esc(d.accent)}"><span class="dot"></span>${esc(d.name)}</a></li>`).join('');
+        const storeLinks = site.stores.flatMap(g => g.links).map(l =>
+            `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a></li>`).join('');
+        return `
+            <div class="wrap footer-grid">
+                <div class="footer-contact">
+                    <h2 class="footer-title">${esc(c.title)}</h2>
+                    <p>${esc(c.text)}</p>
+                    <a class="footer-mail" href="mailto:${esc(c.email)}" data-magnet>${ICONS.mail}<span>${esc(c.email)}</span></a>
+                    <div class="socials">${socials}</div>
                 </div>
-                <div class="card-info">
-                    <span class="card-title">${project.title}</span>
-                    <span class="card-category">${project.type}</span>
+                <div class="footer-col">
+                    <h3>${esc(site.brand.name)}</h3>
+                    <ul>${divisionLinks}${aboutLink ? `<li><a href="${esc(aboutLink.href)}">${esc(aboutLink.label)}</a></li>` : ''}</ul>
+                </div>
+                <div class="footer-col">
+                    <h3>${esc(site.nav_button.label)}</h3>
+                    <ul>${storeLinks}</ul>
                 </div>
             </div>
-        </a>
-    `;
-}
+            <div class="wrap footer-base">
+                <img src="${esc(site.brand.logo)}" alt="" width="22" height="22">
+                <span>${esc(site.footer.copyright)}</span>
+            </div>`;
+    },
+
+    button(item, kind = 'primary') {
+        if (!item) return '';
+        return `<a class="btn btn-${kind}" href="${esc(item.href)}" data-magnet><span>${esc(item.label)}</span>${kind === 'primary' ? ICONS.arrow : ''}</a>`;
+    },
+
+    divisionPanel(d, count) {
+        return `
+            <a class="division-panel" href="division.html?id=${esc(d.id)}" style="--accent:${esc(d.accent)}" data-light data-cursor="${esc(d.name)}">
+                <img class="division-img" src="${esc(d.cover)}" alt="" loading="lazy" style="object-position:${esc(d.cover_position || '50% 50%')}">
+                <span class="division-shade" aria-hidden="true"></span>
+                <span class="division-body">
+                    <span class="division-count">${count ? `${count} ${esc(d.stat_label)}` : esc(d.empty_label || '')}</span>
+                    <span class="division-name">${esc(d.name)}</span>
+                    <span class="division-tagline">${esc(d.tagline)}</span>
+                    <span class="division-desc">${esc(d.description)}</span>
+                </span>
+            </a>`;
+    },
+
+    productCard(p, accent) {
+        const d = p.details || {};
+        return `
+            <a class="card tilt" href="${esc(p.url || `product.html?id=${p.id}`)}" style="--accent:${esc(accent)}" data-cursor="View">
+                <span class="card-media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"></span>
+                <span class="card-body">
+                    <span class="card-title">${esc(p.title)}</span>
+                    <span class="card-type">${esc(d.page_subtitle || p.type)}</span>
+                </span>
+            </a>`;
+    },
+
+    collectionTile(c, count, label, accent) {
+        return `
+            <a class="collection tilt" href="${esc(c.url)}" style="--accent:${esc(accent)}" data-cursor="Open">
+                <span class="collection-media"><img src="${esc(c.image)}" alt="" loading="lazy"></span>
+                <span class="collection-body">
+                    <span class="collection-name">${esc(c.title)}</span>
+                    <span class="collection-meta">${count} ${esc(label)}</span>
+                </span>
+            </a>`;
+    },
+
+    modelCard(p, accent) {
+        return `
+            <button class="model tilt" type="button" data-id="${esc(p.id)}" style="--accent:${esc(accent)}" data-cursor="Quick view">
+                <span class="model-media"><img src="${esc(p.image)}" alt="" loading="lazy"></span>
+                <span class="model-title">${esc(p.title)}</span>
+            </button>`;
+    },
+
+    teamMember(m) {
+        const facts = (m.facts || []).map(f => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('');
+        const software = (m.software || []).map(x => `<li>${esc(x)}</li>`).join('');
+        return `
+            <article class="member">
+                <div class="member-photo tilt-soft" data-light><img src="${esc(m.photo)}" alt="${esc(m.name)}" loading="lazy"></div>
+                <div class="member-copy">
+                    <h3 class="member-name">${esc(m.name)}</h3>
+                    <p class="member-role">${esc(m.role)}</p>
+                    <div class="member-bio">${(m.bio || []).map(b => `<p>${b}</p>`).join('')}</div>
+                    ${facts ? `<dl class="member-facts">${facts}</dl>` : ''}
+                    ${software ? `<h4 class="member-h">${esc(m.software_title || 'Software')}</h4><ul class="chips">${software}</ul>` : ''}
+                </div>
+            </article>`;
+    },
+
+    pageHero(d, title, text, backHref, backLabel) {
+        return `
+            <div class="page-hero-bg" style="--accent:${esc(d.accent)}">
+                <img src="${esc(d.cover)}" alt="" aria-hidden="true">
+            </div>
+            <div class="wrap page-hero-inner" style="--accent:${esc(d.accent)}">
+                ${backHref ? `<a class="back-link" href="${esc(backHref)}">${ICONS.back}<span>${esc(backLabel)}</span></a>` : ''}
+                <h1 class="page-title">${esc(title)}</h1>
+                ${text ? `<p class="page-text">${esc(text)}</p>` : ''}
+            </div>`;
+    },
+
+    // Long texts may contain simple HTML from the JSON file (<strong>, <br>, links)
+    richText(sections) {
+        return (sections || []).map(s => {
+            if (s.type === 'heading') return `<h3>${s.content}</h3>`;
+            if (s.type === 'quote') return `<blockquote>${s.content}</blockquote>`;
+            if (s.type === 'warning') return `<p class="note">${s.content}</p>`;
+            return `<p>${s.content}</p>`;
+        }).join('');
+    }
+};

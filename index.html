@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CGARC STUDIO | Portfolio Hub</title>
+    <title>CGArc Studio | Courses, game assets and ArchViz models</title>
+    <meta name="description" content="CGArc Studio makes full-length Blender tutorials, game-ready 3D assets and photoreal ArchViz models.">
     <link rel="icon" type="image/png" href="public/logo.png">
+    <link rel="preload" href="public/fonts/gugi-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="public/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-5267DVT363"></script>
@@ -15,28 +18,70 @@
       gtag('config', 'G-5267DVT363');
     </script>
 </head>
-<body>
+<body data-page="home">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="siteHeader"></header>
 
-    <div class="main-wrapper" id="mainWrapper">
-        <main class="split-container">
-            
-            <a href="game.html" class="split-section game-art">
-                <div class="vertical-text game-text">GAME ART</div>
-            </a>
-            
-            <a href="arch.html" class="split-section arch-viz">
-                <div class="vertical-text arch-text">ARCHVIZ</div>
-            </a>
-            
-            <div class="center-brand-container">
-                <img src="public/logo.png" alt="CGARC STUDIO Logo" class="brand-logo">
-                <h1 class="brand-name">CGARC STUDIO</h1>
+    <main id="main">
+        <section class="hero" id="hero">
+            <div class="hero-media">
+                <img class="hero-poster" id="heroPoster" alt="">
+                <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="metadata"></video>
+                <div class="hero-light" aria-hidden="true"></div>
             </div>
-            
-        </main>
-    </div>
+            <div class="hero-inner wrap">
+                <h1 class="hero-title" id="heroTitle"></h1>
+                <p class="hero-text" id="heroText"></p>
+                <div class="hero-actions" id="heroActions"></div>
+            </div>
+            <div class="hero-foot wrap">
+                <ul class="hero-stats" id="heroStats"></ul>
+                <a class="hero-credit" id="heroCredit"></a>
+            </div>
+        </section>
+
+        <section class="section" id="divisions">
+            <div class="wrap">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title" id="divisionsTitle"></h2>
+                        <p class="section-text" id="divisionsText"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="divisions" id="divisionPanels"></div>
+        </section>
+
+        <div id="homeDivisions"></div>
+
+        <section class="section about" id="about">
+            <div class="wrap about-grid">
+                <div class="about-mark" aria-hidden="true">
+                    <img src="public/logo.png" alt="">
+                </div>
+                <div class="about-copy" id="aboutCopy"></div>
+            </div>
+        </section>
+
+        <section class="section stores" id="stores">
+            <div class="wrap">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title" id="storesTitle"></h2>
+                        <p class="section-text" id="storesText"></p>
+                    </div>
+                </div>
+                <div class="store-groups" id="storeGroups"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact"></footer>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden></div>
+    <div class="cursor" aria-hidden="true"><span class="cursor-ring"></span></div>
 
     <script src="js/components.js"></script>
+    <script src="js/fx.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

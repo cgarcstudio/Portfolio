@@ -1,4 +1,271 @@
 {
+  "_note": "CGArc Studio content. Lines starting with _note are only labels; the site ignores them.",
+  "site": {
+    "_note_brand": "--- brand ---",
+    "brand": {
+      "name": "CGArc Studio",
+      "logo": "public/logo.png"
+    },
+    "_note_nav": "--- nav ---",
+    "nav": [
+      {
+        "label": "Courses",
+        "href": "division.html?id=courses"
+      },
+      {
+        "label": "Game Assets",
+        "href": "division.html?id=gameassets"
+      },
+      {
+        "label": "ArchViz",
+        "href": "division.html?id=archviz"
+      },
+      {
+        "label": "Personal",
+        "href": "division.html?id=personal"
+      },
+      {
+        "label": "About",
+        "href": "about.html"
+      },
+      {
+        "label": "Contact",
+        "href": "#contact"
+      }
+    ],
+    "_note_nav_button": "--- nav_button ---",
+    "nav_button": {
+      "label": "Stores",
+      "href": "index.html#stores"
+    },
+    "_note_hero": "--- hero ---",
+    "hero": {
+      "title": "3D assets and courses, made the way production works",
+      "text": "Full-length Blender tutorials, game-ready weapon packs and photoreal ArchViz models from CGArc Studio.",
+      "video": "public/video/hero.mp4",
+      "poster": "public/image/hub/hero_poster.webp",
+      "primary": {
+        "label": "Explore courses",
+        "href": "division.html?id=courses"
+      },
+      "secondary": {
+        "label": "Browse 3D assets",
+        "href": "#divisions"
+      },
+      "credit": {
+        "label": "AeroPod vehicle concept, built in the AeroPod full tutorial",
+        "href": "product.html?id=8"
+      }
+    },
+    "_note_home": "--- home ---",
+    "home": {
+      "divisions_title": "What we make",
+      "divisions_text": "Pick a studio. Each one has its own library, its own stores and its own way of working.",
+      "about_button": "Read our story",
+      "stores_title": "Where to buy",
+      "stores_text": "Our assets and tutorials are sold through these marketplaces."
+    },
+    "_note_divisions": "--- divisions ---",
+    "divisions": [
+      {
+        "id": "courses",
+        "name": "Courses",
+        "accent": "#e8392e",
+        "tagline": "Full tutorials, start to finish",
+        "stat_label": "full courses",
+        "description": "Real-time, step-by-step tutorials that follow one model from blockout to final render: modeling, unwrapping, texturing and rendering.",
+        "cover": "public/image/hub/division_courses.webp",
+        "cover_position": "62% 50%",
+        "categories": [
+          "courses"
+        ],
+        "layout": "products",
+        "home_title": "Latest courses",
+        "home_limit": 4,
+        "all_label": "All courses"
+      },
+      {
+        "id": "gameassets",
+        "name": "Game Assets",
+        "accent": "#e59a19",
+        "tagline": "Game-ready weapon packs",
+        "stat_label": "game-ready packs",
+        "description": "Low-poly, cleanly unwrapped weapon sets with textures, ready to drop into a game engine.",
+        "cover": "public/image/hub/division_gameassets.webp",
+        "cover_position": "50% 50%",
+        "categories": [
+          "gameassets"
+        ],
+        "layout": "products",
+        "home_title": "Game-ready packs",
+        "home_limit": 4,
+        "all_label": "All game assets"
+      },
+      {
+        "id": "archviz",
+        "name": "ArchViz",
+        "accent": "#00b4d8",
+        "tagline": "Photoreal models for interiors",
+        "stat_label": "ArchViz models",
+        "description": "High-poly furniture, lighting, kitchens and decor for V-Ray and Corona, with real-world materials and clean naming.",
+        "cover": "public/image/hub/division_archviz.webp",
+        "cover_position": "50% 50%",
+        "categories": [
+          "archviz"
+        ],
+        "layout": "collections",
+        "home_title": "ArchViz collections",
+        "home_limit": 4,
+        "all_label": "All collections"
+      },
+      {
+        "id": "personal",
+        "name": "Personal Projects",
+        "accent": "#9d8cff",
+        "tagline": "Characters, studies and sketches",
+        "stat_label": "personal projects",
+        "description": "Work made for the love of it: characters, design studies and sketches that are not for sale.",
+        "cover": "public/image/hub/division_personal.webp",
+        "cover_position": "40% 50%",
+        "categories": [
+          "personal"
+        ],
+        "layout": "gallery",
+        "home_title": "Personal projects",
+        "home_limit": 4,
+        "all_label": "All personal projects",
+        "empty_label": "Coming soon"
+      }
+    ],
+    "_note_stores": "--- stores ---",
+    "stores": [
+      {
+        "title": "Courses and game assets",
+        "accent": "#e59a19",
+        "links": [
+          {
+            "name": "ArtStation",
+            "url": "https://www.artstation.com/cgarcstudio"
+          },
+          {
+            "name": "Superhive",
+            "url": "https://superhivemarket.com/creators/cgarc-studio"
+          }
+        ]
+      },
+      {
+        "title": "ArchViz",
+        "accent": "#00b4d8",
+        "links": [
+          {
+            "name": "3dSky",
+            "url": "https://3dsky.org/users/cg_arc"
+          },
+          {
+            "name": "GreatCatalog",
+            "url": "https://greatcatalog.net/en/author/cgarcstudio/"
+          },
+          {
+            "name": "CGTrader",
+            "url": "https://www.cgtrader.com/designers/cg-arc"
+          },
+          {
+            "name": "CGMood",
+            "url": "https://cgmood.com/cgarc-studio"
+          },
+          {
+            "name": "3DBaza",
+            "url": "https://3d-baza.com/portfolio/CGArc"
+          }
+        ]
+      }
+    ],
+    "_note_contact": "--- contact ---",
+    "contact": {
+      "title": "Contact us",
+      "text": "Questions about a course, a custom model or a license? Write to us.",
+      "email": "cgarcstudio@gmail.com",
+      "socials": [
+        {
+          "name": "Telegram",
+          "icon": "telegram",
+          "url": "https://t.me/cgarcstudio"
+        },
+        {
+          "name": "WhatsApp",
+          "icon": "whatsapp",
+          "url": "https://wa.me/393514607253"
+        },
+        {
+          "name": "Instagram",
+          "icon": "instagram",
+          "url": "https://www.instagram.com/c.g.arc"
+        },
+        {
+          "name": "YouTube",
+          "icon": "youtube",
+          "url": "https://www.youtube.com/@CGArc-Studio"
+        }
+      ]
+    },
+    "_note_labels": "--- labels ---",
+    "labels": {
+      "buy": "Buy now",
+      "view": "View details",
+      "quick_view": "Quick view",
+      "back": "Back",
+      "models": "models",
+      "empty": "Nothing here yet. New work is on the way.",
+      "features": "What you get",
+      "specs": "Technical details",
+      "overview": "Overview",
+      "video": "Preview",
+      "back_to_top": "Back to top",
+      "prev": "Previous image",
+      "next": "Next image"
+    },
+    "_note_footer": "--- footer ---",
+    "footer": {
+      "copyright": "© 2026 CGArc Studio. All rights reserved."
+    },
+    "_note_team": "--- team ---",
+    "team": [
+      {
+        "name": "Saeid Abbasi",
+        "role": "Founder and CEO",
+        "photo": "public/image/team/seid_abbasi.webp",
+        "bio": [
+          "Saeid founded CGArc Studio to bring two worlds he loves under one roof: the precision of architecture and the imagination of game art.",
+          "His work grows out of industrial design, architecture and prop art, so every model starts with how a real object is built, used and worn. He has been teaching 3D since 2014, and the studio's courses follow the same rule as its assets: show the full production process, step by step, with nothing skipped."
+        ],
+        "facts": [
+          {
+            "label": "Teaching since",
+            "value": "2014"
+          },
+          {
+            "label": "Focus",
+            "value": "Industrial design, architecture, prop art"
+          }
+        ],
+        "software_title": "Software",
+        "software": [
+          "Blender",
+          "3ds Max",
+          "Substance 3D Painter",
+          "V-Ray",
+          "Corona Renderer"
+        ]
+      }
+    ],
+    "_note_about_page": "--- about_page ---",
+    "about_page": {
+      "intro": "A 3D studio for game art, architectural visualization and the courses that teach both.",
+      "cover": "public/image/hub/division_courses.webp",
+      "accent": "#e59a19",
+      "team_title": "The people behind CGArc"
+    }
+  },
   "profile": {
     "about_title": "ABOUT CGARC STUDIO",
     "about_subtitle": "Creating in Infinite Dimensions",
@@ -41,12 +308,14 @@
       }
     ]
   },
-
   "projects": [
+    {
+      "_note": "--- Courses ---"
+    },
     {
       "id": "8",
       "title": "AeroPod Vehicle Concept",
-      "category": "gameart",
+      "category": "courses",
       "type": "FULL TUTORIAL",
       "image": "public/image/game/covers/aeropod_cover.webp",
       "url": "product.html?id=8",
@@ -129,7 +398,7 @@
     {
       "id": "7",
       "title": "The Life Saver A.R.E.S-Viii Robot",
-      "category": "gameart",
+      "category": "courses",
       "type": "FULL TUTORIAL",
       "image": "public/image/game/covers/lifesavor_cover.webp",
       "url": "product.html?id=7",
@@ -214,7 +483,7 @@
     {
       "id": "1",
       "title": "LEICA Q3",
-      "category": "gameart",
+      "category": "courses",
       "type": "FULL TUTORIAL",
       "image": "public/image/game/covers/leica_q3_cover.webp",
       "url": "product.html?id=1",
@@ -295,7 +564,7 @@
     {
       "id": "2",
       "title": "COMBAT DRONE",
-      "category": "gameart",
+      "category": "courses",
       "type": "FULL TUTORIAL",
       "image": "public/image/game/covers/combat_drone_cover.webp",
       "url": "product.html?id=2",
@@ -369,9 +638,12 @@
       }
     },
     {
+      "_note": "--- Game Assets ---"
+    },
+    {
       "id": "3",
       "title": "AXES VOL.02",
-      "category": "gameart",
+      "category": "gameassets",
       "type": "GAME READY",
       "image": "public/image/game/covers/axes_cover_vol02.webp",
       "url": "product.html?id=3",
@@ -423,7 +695,7 @@
     {
       "id": "4",
       "title": "AXES VOL.01",
-      "category": "gameart",
+      "category": "gameassets",
       "type": "GAME READY",
       "image": "public/image/game/covers/axes_cover_vol01.webp",
       "url": "product.html?id=4",
@@ -475,7 +747,7 @@
     {
       "id": "5",
       "title": "DAGGERS VOL.02",
-      "category": "gameart",
+      "category": "gameassets",
       "type": "GAME READY",
       "image": "public/image/game/covers/dagger_cover_vol02.webp",
       "url": "product.html?id=5",
@@ -518,7 +790,7 @@
     {
       "id": "6",
       "title": "DAGGERS VOL.01",
-      "category": "gameart",
+      "category": "gameassets",
       "type": "GAME READY",
       "image": "public/image/game/covers/dagger_cover_vol01.webp",
       "url": "product.html?id=6",
@@ -560,6 +832,37 @@
       }
     },
     {
+      "_note": "--- Personal Projects ---"
+    },
+    {
+      "id": "personal_01",
+      "title": "Stylized Fighter Plane",
+      "category": "personal",
+      "type": "Personal project",
+      "image": "public/image/personal/stylized_plane/cover.webp",
+      "url": "product.html?id=personal_01",
+      "details": {
+        "page_title": "Stylized Fighter Plane",
+        "page_subtitle": "Personal project",
+        "gallery": [
+          "public/image/personal/stylized_plane/01.webp"
+        ],
+        "overview": [
+          {
+            "type": "paragraph",
+            "content": "A stylized take on a 1940s fighter: chunky proportions, a short riveted fuselage, oversized wheels and a bright red cockpit."
+          },
+          {
+            "type": "paragraph",
+            "content": "Sample text. Replace it with the story of this piece, the software you used, or leave the overview empty to show only the images."
+          }
+        ]
+      }
+    },
+    {
+      "_note": "--- ArchViz collections (the tiles on the ArchViz page) ---"
+    },
+    {
       "id": "cat_childroom",
       "title": "Childroom",
       "category": "archviz",
@@ -575,7 +878,6 @@
       "image": "public/image/arch/cover/decoration_cover.webp",
       "url": "category.html?id=decoration"
     },
-    
     {
       "id": "cat_furniture",
       "title": "Furniture",
@@ -615,6 +917,9 @@
       "type": "Household appliance",
       "image": "public/image/arch/cover/technology_cover.webp",
       "url": "category.html?id=technology"
+    },
+    {
+      "_note": "--- ArchViz Childroom ---"
     },
     {
       "id": "ch_1",
@@ -827,6 +1132,9 @@
         ],
         "description": "Platform: 3dsMax 2017 + obj\nRender: V-Ray/Corona\nSize: 35 MB\nPolygons: 213K\nStyle: Modern\nMaterials: Wood\nPolys: 213036\nVerts: 212415\nhigh quality texture : yes\nmaterial: yes\nUnwrapping: yes\nCorrect naming: yes\nCorrect mesh: quad\nI hope you enjoy"
       }
+    },
+    {
+      "_note": "--- ArchViz Decoration ---"
     },
     {
       "id": "ds_54",
@@ -1621,6 +1929,9 @@
       }
     },
     {
+      "_note": "--- ArchViz Furniture ---"
+    },
+    {
       "id": "f_1",
       "title": "Arflex modular fabric sofa",
       "category": "furniture",
@@ -1764,6 +2075,9 @@
         ],
         "description": "Platform: 3dsMax 2017 + obj\nRender: V-Ray/Corona\nSize: 52 MB\nPolygons: 891K\nStyle: Modern\nMaterials: Fabric\nPolys: 234754\nVerts: 234970\nhigh quality texture : yes\nmaterial: yes\nUnwrapping: yes\nCorrect naming: yes\nCorrect mesh: quad\nI hope you enjoy"
       }
+    },
+    {
+      "_note": "--- ArchViz Kitchen ---"
     },
     {
       "id": "k_18",
@@ -2150,6 +2464,9 @@
         ],
         "description": "Platform: 3dsMax 2017 + obj\nRender: V-Ray/Corona\nSize: 63 MB\nPolygons: 220K\nStyle: Modern\nMaterials: Metal, Wood\nPolys: 220664\nVerts: 231629\nhigh quality texture : yes\nmaterial: yes\nUnwrapping: yes\nCorrect naming: yes\nCorrect mesh: quad\nI hope you enjoy"
       }
+    },
+    {
+      "_note": "--- ArchViz Kitchen appliance ---"
     },
     {
       "id": "kah_18",
@@ -2988,6 +3305,9 @@
       }
     },
     {
+      "_note": "--- ArchViz Lighting ---"
+    },
+    {
       "id": "l1",
       "title": "Philips Table Lamp - VDTMate Functional DSK501",
       "category": "lighting",
@@ -3245,6 +3565,9 @@
         ],
         "description": "Platform: 3dsMax 2017 + obj\nRender: V-Ray/Corona\nSize: 10 MB\nPolygons: 149K\nStyle: Modern\nMaterials: Metal, Glass\nPolys: 149888\nVerts: 76032\nhigh quality texture : yes\nmaterial: yes\nUnwrapping: yes\nCorrect naming: yes\nCorrect mesh: quad\nI hope you enjoy"
       }
+    },
+    {
+      "_note": "--- ArchViz Technology ---"
     },
     {
       "id": "tech3",

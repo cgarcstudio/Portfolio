@@ -1,421 +1,448 @@
-document.addEventListener('DOMContentLoaded', () => {
-    
-    // ==========================================================================
-    // 1. SCROLL TO TOP LOGIC
-    // ==========================================================================
-    const scrollBtn = document.getElementById("scrollTopBtn");
-    if (scrollBtn) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 300 || document.documentElement.scrollTop > 300) {
-                scrollBtn.classList.add("show");
-            } else {
-                scrollBtn.classList.remove("show");
-            }
-        });
-        scrollBtn.addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-    }
+/* ==========================================================================
+   CGArc Studio — data loading and page rendering
+   Edit data/portfolio.json to change any text, image, division or link.
+   ========================================================================== */
 
-    // ==========================================================================
-    // 2. FETCH DATA & ROUTING ENGINE (ALL PAGES)
-    // ==========================================================================
-    const projectGrid = document.getElementById('projects-grid');
-    const categoryGrid = document.getElementById('category-projects-grid');
-    const isProductPage = document.body.classList.contains('dynamic-product-page');
-    const isCategoryPage = document.body.classList.contains('category-page');
+const page = document.body.dataset.page;
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
 
-    fetch('data/portfolio.json')
-        .then(response => response.json())
-        .then(data => {
-            
-            // الف: رندر صفحات اصلی گرید
-            if (projectGrid) {
-                const isGamePage = document.body.classList.contains('game-page');
-                const targetCategory = isGamePage ? 'gameart' : 'archviz';
-                const filteredProjects = data.projects.filter(p => p.category === targetCategory);
-                
-                if (filteredProjects.length === 0) {
-                    projectGrid.innerHTML = `<p style="color: #5c6470;">No projects added yet.</p>`;
-                } else {
-                    projectGrid.innerHTML = filteredProjects.map(project => `
-                        <a href="${project.url}" class="card-link">
-                            <div class="card">
-                                <div class="card-img-holder">
-                                    <img src="${project.image}" alt="${project.title}">
-                                </div>
-                                <div class="card-info">
-                                    <span class="card-title">${project.title}</span>
-                                    <span class="card-category">${project.type}</span>
-                                </div>
-                            </div>
-                        </a>
-                    `).join('');
-                }
-            }
+fetch('data/portfolio.json')
+    .then(r => r.json())
+    .then(data => {
+        // Entries without a category are only labels (_note) and are skipped
+        data.projects = data.projects.filter(p => p && p.category);
+        const site = data.site;
+        const projects = data.projects;
+        const helpers = makeHelpers(site, projects);
 
-            // ب: 🌟 حل مشکل نام کتگوری در صفحه معماری
-            if (isCategoryPage && categoryGrid) {
-                const urlParams = new URLSearchParams(window.location.search);
-                const catId = urlParams.get('id'); 
-                
-                // 👈 این بخش اصلاح شد تا نام کتگوری از فایل جیسون خوانده شود
-                let displayTitle = catId;
-                const categoryObj = data.projects.find(p => p.id === `cat_${catId}`);
-                if (categoryObj && categoryObj.title) {
-                    displayTitle = categoryObj.title;
-                } else if (catId) {
-                    displayTitle = catId.toUpperCase();
-                }
-
-                const categoryTitleEl = document.getElementById('categoryTitle');
-                if (categoryTitleEl) categoryTitleEl.textContent = displayTitle;
-                document.title = `${displayTitle} - CGArc Studio`;
-
-                const filteredProducts = data.projects.filter(p => p.category === catId);
-                
-                if (filteredProducts.length === 0) {
-                    categoryGrid.innerHTML = `<p style="color: #5c6470; text-align:center; width:100%; grid-column:1/-1;">No assets listed in this category yet.</p>`;
-                } else {
-                    categoryGrid.innerHTML = filteredProducts.map(p => `
-                        <div class="card-link qv-trigger" data-id="${p.id}" style="cursor: pointer;">
-                            <div class="card">
-                                <div class="card-img-holder">
-                                    <img src="${p.image}" alt="${p.title}">
-                                </div>
-                                <div class="card-info">
-                                    <span class="card-title">${p.title}</span>
-                                    <span class="card-category">${p.type}</span>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-
-                    document.querySelectorAll('.qv-trigger').forEach(card => {
-                        card.addEventListener('click', () => {
-                            const prodId = card.getAttribute('data-id');
-                            const product = filteredProducts.find(p => p.id === prodId);
-                            openQuickViewModal(product);
-                        });
-                    });
-                }
-            }
-
-            // ج: صفحه محصول گیم
-            if (isProductPage) {
-                const urlParams = new URLSearchParams(window.location.search);
-                const projectId = urlParams.get('id');
-                const project = data.projects.find(p => p.id === projectId);
-
-                if (project && project.details) {
-                    const details = project.details;
-                    document.title = `${project.title} - CGArc Studio`;
-                    document.getElementById('dynamicTitle').textContent = details.page_title;
-                    document.getElementById('dynamicSubtitle').textContent = details.page_subtitle;
-                    
-                    const buyBtn = document.getElementById('dynamicBuyLink');
-                    if (buyBtn) {
-                        buyBtn.href = details.buy_link;
-                        buyBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zm-9.83-3.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7.01L19.42 4l-3.86 7H8.53L4.27 2H1v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1 1 2 2.1 2h13.9v-2H7.42c-.13 0-.25-.11-.25-.25z"/></svg>${details.button_text || "PURCHASE ASSET"}`;
-                    }
-                    
-                    const backBtn = document.getElementById('dynamicBackBtn');
-                    if (backBtn && project.category === 'archviz') backBtn.href = 'arch.html';
-
-                    const videoFrame = document.getElementById('dynamicVideo');
-                    if (details.video_link) { if (videoFrame) videoFrame.src = details.video_link; }
-                    else { const wrapper = document.getElementById('videoWrapper'); if (wrapper) wrapper.style.display = 'none'; }
-
-                    const featuresList = document.getElementById('dynamicFeatures');
-                    if (details.features && details.features.length > 0) { if (featuresList) featuresList.innerHTML = details.features.map(f => `<li>${f}</li>`).join(''); }
-                    else { const block = document.getElementById('featuresBlock'); if (block) block.style.display = 'none'; }
-
-                    const specsList = document.getElementById('dynamicSpecs');
-                    if (details.specifications && details.specifications.length > 0) { if (specsList) specsList.innerHTML = details.specifications.map(s => `<li>${s}</li>`).join(''); }
-                    else { const block = document.getElementById('specsBlock'); if (block) block.style.display = 'none'; }
-
-                    const overviewBox = document.getElementById('dynamicOverview');
-                    if (overviewBox) {
-                        let overviewHTML = '';
-                        details.overview.forEach(sec => {
-                            if (sec.type === 'paragraph') overviewHTML += `<p>${sec.content}</p>`;
-                            else if (sec.type === 'warning') overviewHTML += `<p class="warning-text">${sec.content}</p>`;
-                            else if (sec.type === 'heading') overviewHTML += `<h5>${sec.content}</h5>`;
-                        });
-                        overviewBox.innerHTML = overviewHTML;
-                    }
-
-                    const thumbContainer = document.getElementById('thumbContainer');
-                    const currentRender = document.getElementById('currentRender');
-                    if (details.gallery && details.gallery.length > 0) {
-                        if (currentRender) currentRender.src = details.gallery[0];
-                        if (thumbContainer) {
-                            thumbContainer.innerHTML = details.gallery.map((imgUrl, idx) => `
-                                <div class="thumb-item ${idx === 0 ? 'active' : ''}"><img src="${imgUrl}" alt="Render"></div>
-                            `).join('');
-                        }
-                        initProductSlider(details.gallery);
-                    }
-                }
-            }
-
-            // د: تنظیم مودال درباره ما
-            const modalTitle = document.getElementById('modalTitle');
-            const modalContent = document.getElementById('modalContent');
-            if (modalTitle && modalContent && data.profile) {
-                modalTitle.textContent = data.profile.about_title;
-                let contentHTML = `<p class="modal-subtitle">${data.profile.about_subtitle}</p>`;
-                if (data.profile.about_sections) {
-                    data.profile.about_sections.forEach(sec => {
-                        if (sec.type === "paragraph") contentHTML += `<p>${sec.content}</p>`;
-                        else if (sec.type === "heading") contentHTML += `<h4>${sec.content}</h4>`;
-                        else if (sec.type === "quote") contentHTML += `<p class="modal-quote">${sec.content}</p>`;
-                    });
-                }
-                modalContent.innerHTML = contentHTML;
-            }
-        })
-        .catch(error => console.error('Error loading data:', error));
-
-    // ==========================================================================
-    // 3. MENUS & MODALS INTERACTION 
-    // ==========================================================================
-    const aboutMenuBtn = document.getElementById("aboutMenuBtn");
-    const aboutModal = document.getElementById("aboutModal");
-    const closeModal = document.getElementById("closeModal");
-
-    if (aboutMenuBtn && aboutModal && closeModal) {
-        aboutMenuBtn.addEventListener("click", (e) => { e.preventDefault(); aboutModal.classList.add("active"); });
-        closeModal.addEventListener("click", () => { aboutModal.classList.remove('active'); });
-        aboutModal.addEventListener("click", (e) => { if (e.target === aboutModal) aboutModal.classList.remove('active'); });
-    }
-
-    const contactMenuBtn = document.getElementById("contactMenuBtn");
-    const contactModal = document.getElementById("contactModal");
-    const closeContactModal = document.getElementById("closeContactModal");
-
-    if (contactMenuBtn && contactModal && closeContactModal) {
-        contactMenuBtn.addEventListener("click", (e) => { e.preventDefault(); contactModal.classList.add("active"); });
-        closeContactModal.addEventListener("click", () => { contactModal.classList.remove('active'); });
-        contactModal.addEventListener("click", (e) => { if (e.target === contactModal) contactModal.classList.remove('active'); });
-    }
-
-    const storesMenuBtn = document.getElementById("storesMenuBtn");
-    const storesModal = document.getElementById("storesModal");
-    const closeStoresModal = document.getElementById("closeStoresModal");
-
-    if (storesMenuBtn && storesModal && closeStoresModal) {
-        storesMenuBtn.addEventListener("click", (e) => { e.preventDefault(); storesModal.classList.add("active"); });
-        closeStoresModal.addEventListener("click", () => { storesModal.classList.remove('active'); });
-        storesModal.addEventListener("click", (e) => { if (e.target === storesModal) storesModal.classList.remove('active'); });
-    }
-
-    const menuToggleBtn = document.getElementById("menuToggleBtn");
-    const mainNav = document.getElementById("mainNav");
-    if (menuToggleBtn && mainNav) {
-        menuToggleBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            mainNav.classList.toggle("active-mobile");
-        });
-        document.addEventListener("click", (e) => {
-            if (!mainNav.contains(e.target)) {
-                mainNav.classList.remove("active-mobile");
-            }
-        });
-    }
-
-    const qvModal = document.getElementById('quickViewModal');
-    const closeQVBtn = document.getElementById('closeQuickView');
-    if (qvModal && closeQVBtn) {
-        closeQVBtn.addEventListener('click', () => qvModal.classList.remove('active'));
-        qvModal.addEventListener('click', (e) => { if (e.target === qvModal) qvModal.classList.remove('active'); });
-    }
-});
-
-// ==========================================================================
-// 4. QUICK VIEW ENGINE (ARCHVIZ PRODUCTS)
-// ==========================================================================
-let currentQvIndex = 0; 
-let currentQvGallery = []; 
-
-function openQuickViewModal(product) {
-    const modal = document.getElementById('quickViewModal');
-    if (!product || !modal) return;
-
-    const details = product.details || {};
-    currentQvGallery = details.gallery || [];
-    currentQvIndex = 0;
-    
-    document.getElementById('qvTitle').textContent = details.page_title || product.title;
-    document.getElementById('qvSubtitle').textContent = details.page_subtitle || '';
-    document.getElementById('qvBuyBtn').href = details.buy_link || '#';
-    document.getElementById('qvDescription').innerHTML = `<p>${details.description || 'No description provided.'}</p>`;
-
-    const mainImg = document.getElementById('qvMainImage');
-    const thumbContainer = document.getElementById('qvThumbContainer');
-    
-    if (currentQvGallery.length > 0) {
-        mainImg.src = currentQvGallery[0];
-        if (thumbContainer) {
-            thumbContainer.innerHTML = currentQvGallery.map((imgUrl, idx) => `
-                <div class="qv-thumb ${idx === 0 ? 'active' : ''}" data-index="${idx}">
-                    <img src="${imgUrl}" alt="Thumbnail">
-                </div>
-            `).join('');
-
-            const thumbs = thumbContainer.querySelectorAll('.qv-thumb');
-            thumbs.forEach(thumb => {
-                thumb.addEventListener('click', () => {
-                    updateQvGallery(parseInt(thumb.getAttribute('data-index')));
-                });
-            });
+        let currentDivision = null;
+        if (page === 'division') currentDivision = params.get('id');
+        if (page === 'about') currentDivision = 'about';
+        if (page === 'category') currentDivision = helpers.divisionOfCategory(params.get('id'))?.id;
+        if (page === 'product') {
+            const p = projects.find(x => x.id === params.get('id'));
+            currentDivision = p ? helpers.divisionOfCategory(p.category)?.id : null;
         }
-    } else {
-        mainImg.src = product.image;
-        if (thumbContainer) thumbContainer.innerHTML = '';
-    }
 
-    modal.classList.add('active');
-    modal.querySelectorAll('img').forEach(img => img.addEventListener('contextmenu', e => e.preventDefault()));
-}
+        $('siteHeader').innerHTML = Components.header(site, currentDivision);
+        $('contact').innerHTML = Components.footer(site);
+        initMenu();
 
-function updateQvGallery(index) {
-    if (currentQvGallery.length === 0) return;
-    const mainImg = document.getElementById('qvMainImage');
-    const thumbContainer = document.getElementById('qvThumbContainer');
-    
-    currentQvIndex = index;
-    mainImg.src = currentQvGallery[currentQvIndex];
-    
-    if (thumbContainer) {
-        const activeThumb = thumbContainer.querySelector('.qv-thumb.active');
-        if (activeThumb) activeThumb.classList.remove('active');
-        const nextThumb = thumbContainer.querySelector(`.qv-thumb[data-index="${currentQvIndex}"]`);
-        if (nextThumb) nextThumb.classList.add('active');
-        
-        if(nextThumb) nextThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-    }
-}
+        if (page === 'home') renderHome(data, helpers);
+        if (page === 'division') renderDivision(data, helpers);
+        if (page === 'category') renderCategory(data, helpers);
+        if (page === 'product') renderProduct(data, helpers);
+        if (page === 'about') renderAbout(data);
 
-document.addEventListener('DOMContentLoaded', () => {
-    const qvPrevBtn = document.getElementById('qvPrevBtn');
-    const qvNextBtn = document.getElementById('qvNextBtn');
-    const qvMainImg = document.getElementById('qvMainImage');
-    
-    if (qvPrevBtn) {
-        qvPrevBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            let prevIndex = (currentQvIndex - 1) < 0 ? currentQvGallery.length - 1 : currentQvIndex - 1;
-            updateQvGallery(prevIndex);
-        });
-    }
-    
-    if (qvNextBtn) {
-        qvNextBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            let nextIndex = (currentQvIndex + 1) >= currentQvGallery.length ? 0 : currentQvIndex + 1;
-            updateQvGallery(nextIndex);
-        });
-    }
-});
+        initBackToTop(site);
 
-// ==========================================================================
-// 5. LIGHTBOX & SLIDER ENGINE FOR PRODUCT PAGE (GAME)
-// ==========================================================================
-function initProductSlider(galleryArray) {
-    const thumbItems = document.querySelectorAll('.thumb-item');
-    const currentRender = document.getElementById('currentRender');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightboxImg');
-    const lightboxClose = document.getElementById('lightboxClose');
-    let currentIndex = 0;
-
-    if (!currentRender || thumbItems.length === 0) return;
-
-    function updateSlider(index) {
-        const activeThumb = document.querySelector('.thumb-item.active');
-        if (activeThumb) activeThumb.classList.remove('active');
-        thumbItems[index].classList.add('active');
-        currentRender.src = galleryArray[index];
-        currentIndex = index;
-    }
-
-    thumbItems.forEach((thumb, index) => {
-        thumb.addEventListener('click', () => updateSlider(index));
+        if (location.hash) {
+            const target = document.querySelector(location.hash);
+            if (target) requestAnimationFrame(() => target.scrollIntoView());
+        }
+        FX.bind(document);
+    })
+    .catch(err => {
+        console.error('Could not load data/portfolio.json', err);
+        $('main').innerHTML = '<p class="load-error wrap">The page could not load its content. Refresh to try again.</p>';
     });
 
-    if (nextBtn) {
-        nextBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            let nextIndex = (currentIndex + 1) >= galleryArray.length ? 0 : currentIndex + 1;
-            updateSlider(nextIndex);
-        });
-    }
-    if (prevBtn) {
-        prevBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            let prevIndex = (currentIndex - 1) < 0 ? galleryArray.length - 1 : currentIndex - 1;
-            updateSlider(prevIndex);
-        });
-    }
-    
-    if (currentRender) {
-        currentRender.addEventListener('click', () => {
-            if (lightboxImg) { lightboxImg.src = currentRender.src; if (lightbox) lightbox.classList.add('active'); }
-        });
-    }
-    
-    if (lightboxClose) lightboxClose.addEventListener('click', () => lightbox.classList.remove('active'));
-    if (lightbox) lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('active'); });
+/* --------------------------------------------------------------------------
+   Helpers that understand the data model
+   -------------------------------------------------------------------------- */
+function makeHelpers(site, projects) {
+    const byCategory = (cats) => projects.filter(p => cats.includes(p.category));
+    return {
+        division: (id) => site.divisions.find(d => d.id === id),
+        divisionOfCategory(cat) {
+            const direct = site.divisions.find(d => d.categories.includes(cat));
+            if (direct) return direct;
+            // ArchViz models live in sub-categories (lighting, kitchen, ...) linked from collection tiles
+            return site.divisions.find(d => d.layout === 'collections' &&
+                byCategory(d.categories).some(c => c.id === `cat_${cat}`));
+        },
+        items: (d) => byCategory(d.categories),
+        modelsIn: (collection) => projects.filter(p => p.category === collection.id.replace(/^cat_/, '')),
+        count(d) {
+            const items = byCategory(d.categories);
+            if (d.layout !== 'collections') return items.length;
+            return items.reduce((sum, c) => sum + projects.filter(p => p.category === c.id.replace(/^cat_/, '')).length, 0);
+        }
+    };
 }
-// ==========================================================================
-// 6. SWIPE GESTURES FOR MOBILE (GAME PAGE & ARCHVIZ MODAL)
-// ==========================================================================
-document.addEventListener('DOMContentLoaded', () => {
-    
-    // ۱. قابلیت ورق زدن با انگشت برای صفحه محصولات گیم
-    const currentRender = document.getElementById('currentRender');
-    const nextBtn = document.getElementById('nextBtn');
-    const prevBtn = document.getElementById('prevBtn');
 
-    if (currentRender) {
-        let touchStartX = 0;
-        let touchEndX = 0;
-        currentRender.addEventListener('touchstart', e => {
-            touchStartX = e.changedTouches[0].screenX;
-        }, {passive: true});
-        currentRender.addEventListener('touchend', e => {
-            touchEndX = e.changedTouches[0].screenX;
-            if (touchStartX - touchEndX > 40) { // کشیدن به چپ (عکس بعدی)
-                if(nextBtn) nextBtn.click();
-            }
-            if (touchEndX - touchStartX > 40) { // کشیدن به راست (عکس قبلی)
-                if(prevBtn) prevBtn.click();
-            }
-        }, {passive: true});
+/* --------------------------------------------------------------------------
+   Home
+   -------------------------------------------------------------------------- */
+function renderHome(data, h) {
+    const { site, profile } = data;
+    const hero = site.hero;
+    document.title = `${site.brand.name} | ${site.divisions.map(d => d.name).join(', ')}`;
+
+    // Hero video: falls back to the poster image if the file is missing
+    const video = $('heroVideo');
+    $('heroPoster').src = hero.poster;
+    if (hero.video) {
+        video.innerHTML = `<source src="${esc(hero.video)}" type="video/mp4">`;
+        video.load();
     }
 
-    // ۲. قابلیت ورق زدن با انگشت برای مودال گالری معماری
-    const qvMainImg = document.getElementById('qvMainImage');
-    const qvNextBtn = document.getElementById('qvNextBtn');
-    const qvPrevBtn = document.getElementById('qvPrevBtn');
-
-    if (qvMainImg) {
-        let qvTouchStartX = 0;
-        let qvTouchEndX = 0;
-        qvMainImg.addEventListener('touchstart', e => {
-            qvTouchStartX = e.changedTouches[0].screenX;
-        }, {passive: true});
-        qvMainImg.addEventListener('touchend', e => {
-            qvTouchEndX = e.changedTouches[0].screenX;
-            if (qvTouchStartX - qvTouchEndX > 40) { // کشیدن به چپ (عکس بعدی)
-                if(qvNextBtn) qvNextBtn.click();
-            }
-            if (qvTouchEndX - qvTouchStartX > 40) { // کشیدن به راست (عکس قبلی)
-                if(qvPrevBtn) qvPrevBtn.click();
-            }
-        }, {passive: true});
+    // Title is split into words for the one load-in sequence
+    $('heroTitle').innerHTML = hero.title.split(' ')
+        .map((w, i) => `<span class="word"><span style="--i:${i}">${esc(w)}</span></span>`).join(' ');
+    $('heroText').textContent = hero.text;
+    $('heroActions').innerHTML = Components.button(hero.primary, 'primary') + Components.button(hero.secondary, 'ghost');
+    $('heroStats').innerHTML = site.divisions.filter(d => h.count(d) > 0).map(d =>
+        `<li style="--accent:${esc(d.accent)}"><a href="division.html?id=${esc(d.id)}"><strong>${h.count(d)}</strong><span>${esc(d.stat_label)}</span></a></li>`).join('');
+    if (hero.credit) {
+        const credit = $('heroCredit');
+        credit.href = hero.credit.href;
+        credit.innerHTML = `${ICONS.play}<span>${esc(hero.credit.label)}</span>`;
     }
+    requestAnimationFrame(() => document.body.classList.add('is-loaded'));
+
+    // Division panels
+    $('divisionsTitle').textContent = site.home.divisions_title;
+    $('divisionsText').textContent = site.home.divisions_text;
+    $('divisionPanels').innerHTML = site.divisions.map(d => Components.divisionPanel(d, h.count(d))).join('');
+    $('divisionPanels').style.setProperty('--n', site.divisions.length);
+
+    // One preview row per division
+    $('homeDivisions').innerHTML = site.divisions.map(d => {
+        const items = h.items(d).slice(0, d.home_limit || 4);
+        if (!items.length) return '';
+        const isCollections = d.layout === 'collections';
+        const cards = items.map(p => cardFor(p, d, h, site)).join('');
+        return `
+            <section class="section division-row" style="--accent:${esc(d.accent)}" id="${esc(d.id)}">
+                <div class="wrap">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title"><span class="dot"></span>${esc(d.home_title || d.name)}</h2>
+                            <p class="section-text">${esc(d.description)}</p>
+                        </div>
+                        <a class="link-more" href="division.html?id=${esc(d.id)}" data-magnet><span>${esc(d.all_label)}</span>${ICONS.arrow}</a>
+                    </div>
+                    <div class="grid ${isCollections ? 'grid-collections' : ''}">${cards}</div>
+                </div>
+            </section>`;
+    }).join('');
+
+    // About
+    const paragraphs = profile.about_sections.filter(s => s.type === 'paragraph');
+    $('aboutCopy').innerHTML = `
+        <h2 class="section-title">${esc(profile.about_subtitle)}</h2>
+        <p class="about-lead">${esc(paragraphs[0]?.content || '')}</p>
+        <a class="btn btn-ghost" href="about.html"><span>${esc(site.home.about_button)}</span>${ICONS.arrow}</a>`;
+
+    // Stores
+    $('storesTitle').textContent = site.home.stores_title;
+    $('storesText').textContent = site.home.stores_text;
+    $('storeGroups').innerHTML = site.stores.map(g => `
+        <div class="store-group" style="--accent:${esc(g.accent)}">
+            <h3>${esc(g.title)}</h3>
+            <ul>${g.links.map(l => `<li><a class="store-link" href="${esc(l.url)}" target="_blank" rel="noopener" data-light><span>${esc(l.name)}</span>${ICONS.external}</a></li>`).join('')}</ul>
+        </div>`).join('');
+}
+
+/* --------------------------------------------------------------------------
+   About page (about.html): full story and the team
+   -------------------------------------------------------------------------- */
+function renderAbout(data) {
+    const { site, profile } = data;
+    document.title = `${profile.about_title} | ${site.brand.name}`;
+    $('pageHero').innerHTML = Components.pageHero(
+        { accent: site.about_page.accent, cover: site.about_page.cover }, profile.about_subtitle, site.about_page.intro);
+    $('aboutStory').innerHTML = Components.richText(profile.about_sections);
+    const team = site.team || [];
+    $('team').innerHTML = team.length ? `
+        <h2 class="section-title team-title">${esc(site.about_page.team_title)}</h2>
+        <div class="team-list">${team.map(m => Components.teamMember(m)).join('')}</div>` : '';
+}
+
+/* --------------------------------------------------------------------------
+   Division page (division.html?id=courses)
+   -------------------------------------------------------------------------- */
+function renderDivision(data, h) {
+    const { site } = data;
+    const d = h.division(params.get('id')) || site.divisions[0];
+    document.title = `${d.name} | ${site.brand.name}`;
+    document.body.style.setProperty('--accent', d.accent);
+    $('pageHero').innerHTML = Components.pageHero(d, d.name, d.description);
+    const items = h.items(d);
+    const grid = $('pageGrid');
+    if (d.layout === 'collections') grid.classList.add('grid-collections');
+    grid.innerHTML = items.length
+        ? items.map(p => cardFor(p, d, h, site)).join('')
+        : `<p class="empty">${esc(d.empty_label || site.labels.empty)}</p>`;
+}
+
+function cardFor(p, d, h, site) {
+    if (d.layout === 'collections') return Components.collectionTile(p, h.modelsIn(p).length, site.labels.models, d.accent);
+    return Components.productCard(p, d.accent);
+}
+
+/* --------------------------------------------------------------------------
+   ArchViz collection page (category.html?id=lighting)
+   -------------------------------------------------------------------------- */
+function renderCategory(data, h) {
+    const { site, projects } = data;
+    const catId = params.get('id');
+    const d = h.divisionOfCategory(catId) || site.divisions.find(x => x.layout === 'collections');
+    const collection = projects.find(p => p.id === `cat_${catId}`);
+    const title = collection ? collection.title : catId;
+    document.title = `${title} | ${d.name} | ${site.brand.name}`;
+    document.body.style.setProperty('--accent', d.accent);
+
+    const models = projects.filter(p => p.category === catId);
+    $('pageHero').innerHTML = Components.pageHero(
+        { ...d, cover: collection ? collection.image : d.cover }, title,
+        `${models.length} ${site.labels.models}`, `division.html?id=${d.id}`, d.name);
+    $('pageHero').classList.add('page-hero-studio');
+
+    const grid = $('pageGrid');
+    grid.innerHTML = models.length
+        ? models.map(p => Components.modelCard(p, d.accent)).join('')
+        : `<p class="empty">${esc(site.labels.empty)}</p>`;
+    grid.addEventListener('click', (e) => {
+        const card = e.target.closest('.model');
+        if (!card) return;
+        const index = models.findIndex(p => p.id === card.dataset.id);
+        openQuickView(models, index, site, d);
+    });
+}
+
+function openQuickView(models, index, site, d, dark = false) {
+    const p = models[index];
+    const det = p.details || {};
+    const gallery = det.gallery && det.gallery.length ? det.gallery : [p.image];
+    let current = 0;
+    const specs = (det.description || '').split('\n').filter(Boolean).map(line => {
+        const [k, ...rest] = line.split(':');
+        return rest.length ? `<div><dt>${esc(k.trim())}</dt><dd>${esc(rest.join(':').trim())}</dd></div>` : `<div class="full"><dd>${esc(line)}</dd></div>`;
+    }).join('');
+
+    openModal(`
+        <div class="qv${dark ? ' qv-dark' : ''}" style="--accent:${esc(d.accent)}">
+            <div class="qv-gallery">
+                <div class="qv-stage">
+                    <img id="qvMain" src="${esc(gallery[0])}" alt="${esc(p.title)}">
+                    ${gallery.length > 1 ? `
+                    <button class="qv-nav prev" type="button" aria-label="${esc(site.labels.prev)}">${ICONS.prev}</button>
+                    <button class="qv-nav next" type="button" aria-label="${esc(site.labels.next)}">${ICONS.next}</button>` : ''}
+                </div>
+                <div class="qv-thumbs">${gallery.map((g, i) => `<button type="button" class="qv-thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(g)}" alt=""></button>`).join('')}</div>
+            </div>
+            <div class="qv-info">
+                <p class="qv-sub">${esc(det.page_subtitle || p.type)}</p>
+                <h2 class="modal-title" id="modalTitle">${esc(det.page_title || p.title)}</h2>
+                ${specs ? `<dl class="spec-list">${specs}</dl>` : ''}
+                ${det.buy_link ? `<a class="btn btn-primary" href="${esc(det.buy_link)}" target="_blank" rel="noopener" data-magnet><span>${esc(det.button_text || site.labels.buy)}</span>${ICONS.external}</a>` : ''}
+            </div>
+        </div>`, 'modal-wide');
+
+    const modal = $('modal');
+    const show = (i) => {
+        current = (i + gallery.length) % gallery.length;
+        modal.querySelector('#qvMain').src = gallery[current];
+        modal.querySelectorAll('.qv-thumb').forEach((t, n) => t.classList.toggle('active', n === current));
+        scrollThumbIntoView(modal.querySelector('.qv-thumbs'), modal.querySelector('.qv-thumb.active'));
+    };
+    wheelToHorizontal(modal.querySelector('.qv-thumbs'));
+    modal.querySelector('.prev')?.addEventListener('click', () => show(current - 1));
+    modal.querySelector('.next')?.addEventListener('click', () => show(current + 1));
+    modal.querySelectorAll('.qv-thumb').forEach(t => t.addEventListener('click', () => show(+t.dataset.i)));
+    modal.onkeydown = (e) => {
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+    };
+}
+
+/* --------------------------------------------------------------------------
+   Product page (product.html?id=8) — courses and game assets
+   -------------------------------------------------------------------------- */
+function renderProduct(data, h) {
+    const { site, projects } = data;
+    const p = projects.find(x => x.id === params.get('id'));
+    const root = $('product');
+    if (!p || !p.details) {
+        root.innerHTML = `<p class="empty">${esc(site.labels.empty)}</p>`;
+        return;
+    }
+    const det = p.details;
+    const d = h.divisionOfCategory(p.category) || site.divisions[0];
+    document.title = `${p.title} | ${site.brand.name}`;
+    document.body.style.setProperty('--accent', d.accent);
+    const gallery = det.gallery && det.gallery.length ? det.gallery : [p.image];
+    const list = (arr) => (arr || []).map(x => `<li>${x}</li>`).join('');
+    const buy = det.buy_link ? `<a class="btn btn-primary btn-wide" href="${esc(det.buy_link)}" target="_blank" rel="noopener" data-magnet><span>${esc(det.button_text || site.labels.buy)}</span>${ICONS.external}</a>` : '';
+    const related = h.items(d).filter(x => x.id !== p.id).slice(0, 4);
+
+    root.style.setProperty('--accent', d.accent);
+    const hasVideo = !!det.video_link;
+    const hasOverview = det.overview && det.overview.length;
+    // Personal projects are a showcase: no side panel, no buy button
+    const showcase = d.layout === 'gallery';
+    root.classList.toggle('is-showcase', showcase);
+    root.innerHTML = `
+        <a class="back-link" href="division.html?id=${esc(d.id)}">${ICONS.back}<span>${esc(d.name)}</span></a>
+        ${showcase ? `<header class="showcase-head">
+            <h1 class="product-title">${esc(det.page_title || p.title)}</h1>
+            ${det.page_subtitle || p.type ? `<p class="product-sub">${esc(det.page_subtitle || p.type)}</p>` : ''}
+        </header>` : ''}
+        <div class="product-layout">
+            <div class="product-main">
+                <div class="product-gallery">
+                    <div class="product-stage tilt-soft" data-light id="stage" style="--stage-bg:url('${esc(new URL(gallery[0], location.href).href)}')">
+                        <img id="stageImg" src="${esc(gallery[0])}" alt="${esc(p.title)}">
+                        ${gallery.length > 1 ? `
+                        <button class="qv-nav prev" type="button" aria-label="${esc(site.labels.prev)}">${ICONS.prev}</button>
+                        <button class="qv-nav next" type="button" aria-label="${esc(site.labels.next)}">${ICONS.next}</button>
+                        <span class="stage-count" id="stageCount">1 / ${gallery.length}</span>` : ''}
+                    </div>
+                    <div class="product-thumbs${gallery.length < 2 ? ' is-single' : ''}" id="productThumbs">${gallery.map((g, i) => `<button type="button" class="thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>
+                </div>
+                ${hasVideo ? `<section class="product-block"><h2 class="product-h">${esc(site.labels.video)}</h2><div class="video-frame"><iframe src="${esc(det.video_link)}" title="${esc(p.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>` : ''}
+                ${hasOverview ? `<section class="product-block">${showcase ? '' : `<h2 class="product-h">${esc(site.labels.overview)}</h2>`}<div class="rich">${Components.richText(det.overview)}</div></section>` : ''}
+            </div>
+            ${showcase ? '' : `<aside class="product-info">
+                <p class="product-sub">${esc(det.page_subtitle || p.type)}</p>
+                <h1 class="product-title">${esc(det.page_title || p.title)}</h1>
+                ${buy}
+                ${det.features && det.features.length ? `<h2 class="product-h">${esc(site.labels.features)}</h2><ul class="facts">${list(det.features)}</ul>` : ''}
+                ${det.specifications && det.specifications.length ? `<h2 class="product-h">${esc(site.labels.specs)}</h2><ul class="facts">${list(det.specifications)}</ul>` : ''}
+            </aside>`}
+        </div>
+        ${related.length ? `
+        <section class="related">
+            <div class="section-head"><h2 class="section-title"><span class="dot"></span>${esc(d.home_title || d.name)}</h2>
+            <a class="link-more" href="division.html?id=${esc(d.id)}" data-magnet><span>${esc(d.all_label)}</span>${ICONS.arrow}</a></div>
+            <div class="grid">${related.map(x => Components.productCard(x, d.accent)).join('')}</div>
+        </section>` : ''}`;
+
+    // Gallery: arrows loop, thumbnails, keyboard
+    const stage = $('stageImg');
+    const thumbs = $('productThumbs');
+    let current = 0;
+    const show = (i) => {
+        current = (i + gallery.length) % gallery.length;
+        stage.src = gallery[current];
+        $('stage').style.setProperty('--stage-bg', `url('${new URL(gallery[current], location.href).href}')`);
+        thumbs.querySelectorAll('.thumb').forEach((t, n) => t.classList.toggle('active', n === current));
+        scrollThumbIntoView(thumbs, thumbs.querySelector('.thumb.active'));
+        const count = $('stageCount');
+        if (count) count.textContent = `${current + 1} / ${gallery.length}`;
+    };
+    thumbs.querySelectorAll('.thumb').forEach(t => t.addEventListener('click', () => show(+t.dataset.i)));
+    root.querySelector('.product-stage .prev')?.addEventListener('click', () => show(current - 1));
+    root.querySelector('.product-stage .next')?.addEventListener('click', () => show(current + 1));
+    document.addEventListener('keydown', (e) => {
+        if (!$('modal').hidden) return;
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+    });
+    wheelToHorizontal(thumbs);
+}
+
+/* --------------------------------------------------------------------------
+   Thumbnail strips: no scrollbar, mouse wheel moves them sideways
+   -------------------------------------------------------------------------- */
+function wheelToHorizontal(el) {
+    if (!el) return;
+    el.addEventListener('wheel', (e) => {
+        if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        el.scrollBy({ left: e.deltaY, behavior: 'auto' });
+    }, { passive: false });
+}
+function scrollThumbIntoView(strip, thumb) {
+    if (!strip || !thumb) return;
+    const left = thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2;
+    strip.scrollTo({ left, behavior: 'smooth' });
+}
+
+/* --------------------------------------------------------------------------
+   Back to top: a circle that fills as you scroll
+   -------------------------------------------------------------------------- */
+function initBackToTop(site) {
+    const btn = document.createElement('button');
+    btn.className = 'to-top';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', site.labels.back_to_top || 'Back to top');
+    btn.innerHTML = `<svg class="to-top-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/></svg>${ICONS.up}`;
+    document.body.appendChild(btn);
+    const ring = btn.querySelector('circle');
+    const len = 2 * Math.PI * 22;
+    ring.style.strokeDasharray = len;
+    const update = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const progress = max > 0 ? scrollY / max : 0;
+        ring.style.strokeDashoffset = len * (1 - progress);
+        btn.classList.toggle('show', scrollY > innerHeight * 0.6);
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+    btn.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+}
+
+/* --------------------------------------------------------------------------
+   Modal, mobile menu
+   -------------------------------------------------------------------------- */
+let lastFocus = null;
+function openModal(html, extraClass = '') {
+    const modal = $('modal');
+    lastFocus = document.activeElement;
+    modal.className = `modal ${extraClass}`;
+    modal.innerHTML = `
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-panel">
+            <button class="modal-close" type="button" data-close aria-label="Close">${ICONS.close}</button>
+            ${html}
+        </div>`;
+    modal.hidden = false;
+    document.body.classList.add('no-scroll');
+    requestAnimationFrame(() => modal.classList.add('open'));
+    modal.querySelector('.modal-close').focus();
+    modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
+    FX.bind(modal);
+}
+function closeModal() {
+    const modal = $('modal');
+    modal.classList.remove('open');
+    document.body.classList.remove('no-scroll');
+    modal.onkeydown = null;
+    setTimeout(() => { modal.hidden = true; modal.innerHTML = ''; }, 250);
+    if (lastFocus) lastFocus.focus();
+}
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('modal').hidden) closeModal();
 });
+
+function initMenu() {
+    const btn = $('menuToggle');
+    const header = $('siteHeader');
+    btn.addEventListener('click', () => {
+        const open = header.classList.toggle('menu-open');
+        btn.setAttribute('aria-expanded', open);
+        btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        document.body.classList.toggle('no-scroll', open);
+    });
+    header.querySelectorAll('.main-nav a').forEach(a => a.addEventListener('click', () => {
+        header.classList.remove('menu-open');
+        btn.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('no-scroll');
+    }));
+
+    // Header: transparent over the hero, solid after scrolling, hides while scrolling down
+    let lastY = scrollY;
+    const onScroll = () => {
+        const y = scrollY;
+        header.classList.toggle('is-solid', y > 40 || page !== 'home');
+        header.classList.toggle('is-hidden', y > 400 && y > lastY && !header.classList.contains('menu-open'));
+        lastY = y;
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+}
