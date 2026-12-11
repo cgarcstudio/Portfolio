@@ -7,13 +7,14 @@ const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 
-fetch('data/portfolio.json')
+fetch('data/portfolio.json', { cache: 'no-cache' })
     .then(r => r.json())
     .then(data => {
         // Entries without a category are only labels (_note) and are skipped
         data.projects = data.projects.filter(p => p && p.category);
         const site = data.site;
         const projects = data.projects;
+        window.__labels = site.labels;
         const helpers = makeHelpers(site, projects);
 
         let currentDivision = null;
@@ -211,6 +212,39 @@ function renderCategory(data, h) {
         const index = models.findIndex(p => p.id === card.dataset.id);
         openQuickView(models, index, site, d);
     });
+    const shared = models.findIndex(p => p.id === params.get('model'));
+    if (shared >= 0) openQuickView(models, shared, site, d);
+}
+
+function modelLink(p) {
+    const url = new URL('category.html', location.href);
+    url.searchParams.set('id', p.category);
+    url.searchParams.set('model', p.id);
+    return url.href;
+}
+
+function bindShare(root) {
+    root.querySelectorAll('.share').forEach(box => {
+        const url = box.dataset.url;
+        const title = box.dataset.title;
+        const done = box.querySelector('.share-done');
+        const native = box.querySelector('.share-native');
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+            native.hidden = false;
+            native.addEventListener('click', () => navigator.share({ title, url }).catch(() => {}));
+        }
+        box.querySelector('.share-copy').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(url);
+            } catch {
+                const tmp = Object.assign(document.createElement('textarea'), { value: url });
+                document.body.appendChild(tmp); tmp.select(); document.execCommand('copy'); tmp.remove();
+            }
+            done.textContent = (window.__labels && window.__labels.link_copied) || 'Link copied';
+            box.classList.add('copied');
+            setTimeout(() => { box.classList.remove('copied'); done.textContent = ''; }, 2200);
+        });
+    });
 }
 
 function openQuickView(models, index, site, d, dark = false) {
@@ -239,8 +273,10 @@ function openQuickView(models, index, site, d, dark = false) {
                 <h2 class="modal-title" id="modalTitle">${esc(det.page_title || p.title)}</h2>
                 ${specs ? `<dl class="spec-list">${specs}</dl>` : ''}
                 ${det.buy_link ? `<a class="btn btn-primary" href="${esc(det.buy_link)}" target="_blank" rel="noopener" data-magnet><span>${esc(det.button_text || site.labels.buy)}</span>${ICONS.external}</a>` : ''}
+                ${Components.share(modelLink(p), det.page_title || p.title, gallery[0], site.labels)}
             </div>
         </div>`, 'modal-wide');
+    bindShare($('modal'));
 
     const modal = $('modal');
     const show = (i) => {
@@ -290,11 +326,12 @@ function renderProduct(data, h) {
         ${showcase ? `<header class="showcase-head">
             <h1 class="product-title">${esc(det.page_title || p.title)}</h1>
             ${det.page_subtitle || p.type ? `<p class="product-sub">${esc(det.page_subtitle || p.type)}</p>` : ''}
+            ${Components.share(location.href, det.page_title || p.title, gallery[0], site.labels)}
         </header>` : ''}
         <div class="product-layout">
             <div class="product-main">
                 <div class="product-gallery">
-                    <div class="product-stage tilt-soft" data-light id="stage" style="--stage-bg:url('${esc(new URL(gallery[0], location.href).href)}')">
+                    <div class="product-stage" id="stage" style="--stage-bg:url('${esc(new URL(gallery[0], location.href).href)}')">
                         <img id="stageImg" src="${esc(gallery[0])}" alt="${esc(p.title)}">
                         ${gallery.length > 1 ? `
                         <button class="qv-nav prev" type="button" aria-label="${esc(site.labels.prev)}">${ICONS.prev}</button>
@@ -310,6 +347,7 @@ function renderProduct(data, h) {
                 <p class="product-sub">${esc(det.page_subtitle || p.type)}</p>
                 <h1 class="product-title">${esc(det.page_title || p.title)}</h1>
                 ${buy}
+                ${Components.share(location.href, det.page_title || p.title, gallery[0], site.labels)}
                 ${det.features && det.features.length ? `<h2 class="product-h">${esc(site.labels.features)}</h2><ul class="facts">${list(det.features)}</ul>` : ''}
                 ${det.specifications && det.specifications.length ? `<h2 class="product-h">${esc(site.labels.specs)}</h2><ul class="facts">${list(det.specifications)}</ul>` : ''}
             </aside>`}
@@ -320,6 +358,8 @@ function renderProduct(data, h) {
             <a class="link-more" href="division.html?id=${esc(d.id)}" data-magnet><span>${esc(d.all_label)}</span>${ICONS.arrow}</a></div>
             <div class="grid">${related.map(x => Components.productCard(x, d.accent)).join('')}</div>
         </section>` : ''}`;
+
+    bindShare(root);
 
     // Gallery: arrows loop, thumbnails, keyboard
     const stage = $('stageImg');
@@ -446,3 +486,9 @@ function initMenu() {
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 }
+
+/* --------------------------------------------------------------------------
+   Images: no right-click menu, no dragging
+   -------------------------------------------------------------------------- */
+document.addEventListener('contextmenu', (e) => { if (e.target.closest('img, .product-stage, .qv-stage')) e.preventDefault(); });
+document.addEventListener('dragstart', (e) => { if (e.target.tagName === 'IMG') e.preventDefault(); });

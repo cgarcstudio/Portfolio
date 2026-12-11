@@ -60,3 +60,7 @@ Add an entry under `--- Personal Projects ---` with `"category": "personal"`. It
 - `category.html?id=lighting` — one ArchViz collection
 - `product.html?id=8` — one course or asset pack
 - `game.html` and `arch.html` forward to the new pages so old links keep working.
+
+## Browser cache
+
+Every page loads `css/style.css?v=3` and `js/...?v=3`. When the CSS or JavaScript changes, raise the number in all five HTML files (`?v=3`, ...) so visitors' browsers fetch the new files. `data/portfolio.json` is always checked for changes, so content edits show up without this.

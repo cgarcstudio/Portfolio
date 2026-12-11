@@ -222,7 +222,10 @@
       "video": "Preview",
       "back_to_top": "Back to top",
       "prev": "Previous image",
-      "next": "Next image"
+      "next": "Next image",
+      "share": "Share",
+      "copy_link": "Copy link",
+      "link_copied": "Link copied"
     },
     "_note_footer": "--- footer ---",
     "footer": {
