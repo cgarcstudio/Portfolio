@@ -8,7 +8,7 @@ A static site (HTML, CSS, JavaScript). Every text, image and link comes from `da
 
 1. Open it in **Chrome or Edge** (online at `/tools/editor.html`, or double-click the file).
 2. Choose the site folder (the one with `index.html`). It saves straight into `data/portfolio.json`.
-3. Put the product images in their folder first (e.g. `public/image/arch/products/kitchen/k19/`), then pick that folder in the form: every image in it is added in number order. A file named `cover.*` becomes the card image.
+3. Put the product images in their folder first (e.g. `public/image/archviz/products/kitchen/k19/`), then pick that folder in the form: every image in it is added in number order. A file named `cover.*` becomes the card image. The picker opens in the right section's folder.
 4. Commit and push in GitHub Desktop as usual.
 
 Every save keeps the previous version under "Backups" (in that browser, last 40). The tool never talks to GitHub or the live site.
@@ -19,6 +19,19 @@ Every save keeps the previous version under "Backups" (in that browser, last 40)
 - `site.divisions` — the studios shown on the home page (Courses, Game Assets, ArchViz). To add a new one, copy a block, give it a new `id`, `accent` color and `categories`, and give projects that `category`.
 - `site.stores`, `site.contact`, `site.nav` — marketplace links, email and social links, menu.
 - `projects` — every course, asset pack, ArchViz collection and model. `category` decides where it appears.
+
+## Image folders
+
+One folder per division, named like the division's `id`:
+
+| Folder | What is in it |
+|---|---|
+| `public/image/courses/` | `covers/` card images, `products/<course>/preview01.webp …` |
+| `public/image/gameassets/` | `covers/` card images, `products/<pack>/preview01.webp …` |
+| `public/image/archviz/` | `covers/` collection images, `products/<collection>/<model>/preview01.webp …` (the collection folder has the collection's name: `kitchen`, `lighting`, `childroom`, `kitchenappliance` …) |
+| `public/image/personal/` | `<project>/cover.webp`, `preview01.webp …` |
+
+Site-wide images stay in `hub/` (home page), `banners/` and `team/`.
 
 ## Images with fixed names
 
@@ -76,8 +89,8 @@ Add an entry under `--- Personal Projects ---` with `"category": "personal"`. It
     "page_title": "Character study",
     "page_subtitle": "Blender, sculpt and render",
     "gallery": [
-      "public/image/personal/character_study/01.webp",
-      "public/image/personal/character_study/02.webp"
+      "public/image/personal/character_study/preview01.webp",
+      "public/image/personal/character_study/preview02.webp"
     ],
     "video_link": "",
     "overview": [

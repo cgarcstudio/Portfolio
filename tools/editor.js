@@ -759,9 +759,10 @@ function galleryBlock() {
     return `<div class="fieldset"><div class="fieldset-title">گالری عکس‌ها <span class="gallery-path" id="gPath"></span></div>
         <div class="gallery-tools">${folderBtns}</div>
         <p class="help" style="font-size:12px;color:var(--faint)">پوشه را انتخاب کنید؛ همه‌ی عکس‌های داخلش به ترتیب شماره اضافه می‌شوند. عکسی به اسم <span class="ltr">cover</span> کاور می‌شود و در گالری نمی‌آید. برای تغییر ترتیب بکشید، ★ = کاور، ✕ = حذف از گالری.</p>
+        <p class="help" style="font-size:12px;color:var(--faint)">جای عکس‌های این بخش: <span class="ltr">${esc(imageFolderOf(state.edit.group))}/&lt;نام محصول&gt;/</span></p>
         <div class="gallery-grid" id="gGrid"></div>
         <details${state.root ? '' : ' open'}><summary class="help" style="cursor:pointer">مسیرها به‌صورت متن</summary>
-            <label class="field" style="margin-top:8px"><textarea id="gText" rows="5" data-k="__galleryText"></textarea><span class="help">هر خط یک مسیر، مثل <span class="ltr">public/image/arch/products/kitchen/k19/preview01.webp</span></span></label>
+            <label class="field" style="margin-top:8px"><textarea id="gText" rows="5" data-k="__galleryText"></textarea><span class="help">هر خط یک مسیر، مثل <span class="ltr">public/image/archviz/products/kitchen/k19/preview01.webp</span></span></label>
         </details></div>`;
 }
 function coverBlock(title, help) {
@@ -862,11 +863,31 @@ function renderBlocks(focusLast) {
 }
 
 /* Gallery */
+/** Each division keeps its images in public/image/<division id>/ */
+function imageFolderOf(g) {
+    const id = g.division.id;
+    if (g.kind === 'model') return `public/image/${id}/products/${g.category}`;
+    if (g.kind === 'collection') return `public/image/${id}/covers`;
+    if (g.kind === 'showcase') return `public/image/${id}`;
+    return `public/image/${id}/products`;
+}
+/** Where the file pickers open: the item's own folder, else its division's folder */
+async function pickerStart() {
+    const e = state.edit;
+    const tries = [];
+    if (e) {
+        if (e.v.galleryDir) tries.push(e.v.galleryDir);
+        else if (e.v.cover) tries.push(e.v.cover.split('/').slice(0, -1).join('/'));
+        tries.push(imageFolderOf(e.group), `public/image/${e.group.division.id}`);
+    }
+    for (const t of tries) { try { return await handleAt(t, 'dir'); } catch { /* try the next */ } }
+    return state.lastDir || state.root;
+}
 async function pickGalleryDir() {
     const e = state.edit;
     let dir;
     try {
-        dir = await window.showDirectoryPicker({ id: 'cgarc-images', startIn: state.lastDir || state.root, mode: 'read' });
+        dir = await window.showDirectoryPicker({ startIn: await pickerStart(), mode: 'read' });
     } catch (err) { if (err.name !== 'AbortError') toast(err.message, null, true); return; }
     const rel = await relPath(dir);
     if (rel === null) { toast('این پوشه بیرون از پوشه‌ی سایت است. اول عکس‌ها را داخل پوشه‌ی public سایت بگذارید.', null, true); return; }
@@ -897,7 +918,7 @@ async function addGalleryFiles() {
     const e = state.edit;
     let handles;
     try {
-        handles = await window.showOpenFilePicker({ multiple: true, startIn: state.lastDir || state.root, types: [{ description: 'Images', accept: { 'image/*': ['.webp', '.jpg', '.jpeg', '.png', '.avif'] } }] });
+        handles = await window.showOpenFilePicker({ multiple: true, startIn: await pickerStart(), types: [{ description: 'Images', accept: { 'image/*': ['.webp', '.jpg', '.jpeg', '.png', '.avif'] } }] });
     } catch (err) { if (err.name !== 'AbortError') toast(err.message, null, true); return; }
     const paths = [];
     for (const h of handles) {
@@ -914,7 +935,7 @@ async function pickCover() {
     const e = state.edit;
     let h;
     try {
-        [h] = await window.showOpenFilePicker({ startIn: state.lastDir || state.root, types: [{ description: 'Images', accept: { 'image/*': ['.webp', '.jpg', '.jpeg', '.png', '.avif'] } }] });
+        [h] = await window.showOpenFilePicker({ startIn: await pickerStart(), types: [{ description: 'Images', accept: { 'image/*': ['.webp', '.jpg', '.jpeg', '.png', '.avif'] } }] });
     } catch (err) { if (err.name !== 'AbortError') toast(err.message, null, true); return; }
     const rel = await relPath(h);
     if (rel === null) { toast('این فایل بیرون از پوشه‌ی سایت است.', null, true); return; }
