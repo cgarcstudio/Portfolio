@@ -94,7 +94,7 @@ const Components = {
     divisionPanel(d, count) {
         return `
             <a class="division-panel" href="division.html?id=${esc(d.id)}" style="--accent:${esc(d.accent)}" data-light data-cursor="${esc(d.name)}">
-                <img class="division-img" src="${esc(d.cover)}" alt="" loading="lazy" style="object-position:${esc(d.cover_position || '50% 50%')}">
+                <img class="division-img" src="${esc(d.cover)}" alt="" loading="lazy" style="--ox:${esc((d.cover_position || '50%').split(' ')[0])};object-position:${esc(d.cover_position || '50% 50%')}">
                 <span class="division-shade" aria-hidden="true"></span>
                 <span class="division-body">
                     <span class="division-count">${count ? `${count} ${esc(d.stat_label)}` : esc(d.empty_label || '')}</span>
@@ -178,8 +178,8 @@ const Components = {
 
     pageHero(d, title, text, backHref, backLabel) {
         return `
-            <div class="page-hero-bg" style="--accent:${esc(d.accent)}">
-                <img src="${esc(d.cover)}" alt="" aria-hidden="true">
+            <div class="page-hero-bg${d.banner ? '' : ' is-fallback'}" style="--accent:${esc(d.accent)}">
+                <img src="${esc(d.banner || d.cover)}" data-fallback="${esc(d.cover)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.parentNode.classList.add('is-fallback');this.src=this.dataset.fallback">
             </div>
             <div class="wrap page-hero-inner" style="--accent:${esc(d.accent)}">
                 ${backHref ? `<a class="back-link" href="${esc(backHref)}">${ICONS.back}<span>${esc(backLabel)}</span></a>` : ''}

@@ -154,7 +154,7 @@ function renderAbout(data) {
     const { site, profile } = data;
     document.title = `${profile.about_title} | ${site.brand.name}`;
     $('pageHero').innerHTML = Components.pageHero(
-        { accent: site.about_page.accent, cover: site.about_page.cover }, profile.about_subtitle, site.about_page.intro);
+        { accent: site.about_page.accent, cover: site.about_page.cover, banner: site.about_page.banner }, profile.about_subtitle, site.about_page.intro);
     $('aboutStory').innerHTML = Components.richText(profile.about_sections);
     const team = site.team || [];
     $('team').innerHTML = team.length ? `
@@ -198,9 +198,8 @@ function renderCategory(data, h) {
 
     const models = projects.filter(p => p.category === catId);
     $('pageHero').innerHTML = Components.pageHero(
-        { ...d, cover: collection ? collection.image : d.cover }, title,
+        { ...d, cover: collection ? collection.image : d.cover, banner: collection ? collection.banner : d.banner }, title,
         `${models.length} ${site.labels.models}`, `division.html?id=${d.id}`, d.name);
-    $('pageHero').classList.add('page-hero-studio');
 
     const grid = $('pageGrid');
     grid.innerHTML = models.length

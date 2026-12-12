@@ -75,6 +75,7 @@
         "stat_label": "full courses",
         "description": "Real-time, step-by-step tutorials that follow one model from blockout to final render: modeling, unwrapping, texturing and rendering.",
         "cover": "public/image/hub/division_courses.webp",
+        "banner": "public/image/banners/banner_courses.webp",
         "cover_position": "62% 50%",
         "categories": [
           "courses"
@@ -92,6 +93,7 @@
         "stat_label": "game-ready packs",
         "description": "Low-poly, cleanly unwrapped weapon sets with textures, ready to drop into a game engine.",
         "cover": "public/image/hub/division_gameassets.webp",
+        "banner": "public/image/banners/banner_gameassets.webp",
         "cover_position": "50% 50%",
         "categories": [
           "gameassets"
@@ -109,6 +111,7 @@
         "stat_label": "ArchViz models",
         "description": "High-poly furniture, lighting, kitchens and decor for V-Ray and Corona, with real-world materials and clean naming.",
         "cover": "public/image/hub/division_archviz.webp",
+        "banner": "public/image/banners/banner_archviz.webp",
         "cover_position": "50% 50%",
         "categories": [
           "archviz"
@@ -126,6 +129,7 @@
         "stat_label": "personal projects",
         "description": "Work made for the love of it: characters, design studies and sketches that are not for sale.",
         "cover": "public/image/hub/division_personal.webp",
+        "banner": "public/image/banners/banner_personal.webp",
         "cover_position": "40% 50%",
         "categories": [
           "personal"
@@ -236,7 +240,7 @@
       {
         "name": "Saeid Abbasi",
         "role": "Founder and CEO",
-        "photo": "public/image/team/saeid_abbasi.webp",
+        "photo": "public/image/team/seid_abbasi.webp",
         "bio": [
           "Saeid founded CGArc Studio to bring two worlds he loves under one roof: the precision of architecture and the imagination of game art.",
           "His work grows out of industrial design, architecture and prop art, so every model starts with how a real object is built, used and worn. He has been teaching 3D since 2014, and the studio's courses follow the same rule as its assets: show the full production process, step by step, with nothing skipped."
@@ -265,6 +269,7 @@
     "about_page": {
       "intro": "A 3D studio for game art, architectural visualization and the courses that teach both.",
       "cover": "public/image/hub/division_courses.webp",
+      "banner": "public/image/banners/banner_about.webp",
       "accent": "#e59a19",
       "team_title": "The people behind CGArc"
     }
@@ -871,7 +876,8 @@
       "category": "archviz",
       "type": "Toy",
       "image": "public/image/arch/cover/childroom_cover.webp",
-      "url": "category.html?id=childroom"
+      "url": "category.html?id=childroom",
+      "banner": "public/image/banners/banner_archviz_childroom.webp"
     },
     {
       "id": "cat_decoration",
@@ -879,7 +885,8 @@
       "category": "archviz",
       "type": "Decorative set - Bouquet",
       "image": "public/image/arch/cover/decoration_cover.webp",
-      "url": "category.html?id=decoration"
+      "url": "category.html?id=decoration",
+      "banner": "public/image/banners/banner_archviz_decoration.webp"
     },
     {
       "id": "cat_furniture",
@@ -887,7 +894,8 @@
       "category": "archviz",
       "type": "Chair - Sofa",
       "image": "public/image/arch/cover/furniture_cover.webp",
-      "url": "category.html?id=furniture"
+      "url": "category.html?id=furniture",
+      "banner": "public/image/banners/banner_archviz_furniture.webp"
     },
     {
       "id": "cat_kitchen",
@@ -895,7 +903,8 @@
       "category": "archviz",
       "type": "Kitchen",
       "image": "public/image/arch/cover/kitchen_cover.webp",
-      "url": "category.html?id=kitchen"
+      "url": "category.html?id=kitchen",
+      "banner": "public/image/banners/banner_archviz_kitchen.webp"
     },
     {
       "id": "cat_kitchenappliance",
@@ -903,7 +912,8 @@
       "category": "archviz",
       "type": "Appliance-Hood-Sink-Hub",
       "image": "public/image/arch/cover/kitchen_app_cover.webp",
-      "url": "category.html?id=kitchenappliance"
+      "url": "category.html?id=kitchenappliance",
+      "banner": "public/image/banners/banner_archviz_kitchenappliance.webp"
     },
     {
       "id": "cat_lighting",
@@ -911,7 +921,8 @@
       "category": "archviz",
       "type": "Pendant - Table - Wall",
       "image": "public/image/arch/cover/lighting_cover.webp",
-      "url": "category.html?id=lighting"
+      "url": "category.html?id=lighting",
+      "banner": "public/image/banners/banner_archviz_lighting.webp"
     },
     {
       "id": "cat_technology",
@@ -919,7 +930,8 @@
       "category": "archviz",
       "type": "Household appliance",
       "image": "public/image/arch/cover/technology_cover.webp",
-      "url": "category.html?id=technology"
+      "url": "category.html?id=technology",
+      "banner": "public/image/banners/banner_archviz_technology.webp"
     },
     {
       "_note": "--- ArchViz Childroom ---"

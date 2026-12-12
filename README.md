@@ -18,6 +18,22 @@ Replace a file with a new one of the same name to update it:
 - `public/image/hub/division_courses.webp`, `division_gameassets.webp`, `division_archviz.webp`, `division_personal.webp` — the four panels under "What we make"
 - `public/image/team/seid_abbasi.webp` — team photo (each person in `site.team` has a `photo` path)
 
+## Page banners
+
+The strip behind the title at the top of each section page. The site darkens and blurs it, so detail does not matter.
+
+- Size: **1920 × 384 px** (5:1), `.webp`, under about 200 KB.
+- The left third sits under the title and gets darkest; keep the main subject in the middle and right.
+- On a full-width desktop screen the banner shows whole; when a title or text is long, or on phones, the edges are cropped, so keep the subject in the middle.
+
+Put the files in `public/image/banners/` with these names (the paths are also in the JSON as `banner`):
+
+- `banner_courses.webp`, `banner_gameassets.webp`, `banner_archviz.webp`, `banner_personal.webp` — the four section pages
+- `banner_about.webp` — About page
+- `banner_archviz_childroom.webp`, `banner_archviz_decoration.webp`, `banner_archviz_furniture.webp`, `banner_archviz_kitchen.webp`, `banner_archviz_kitchenappliance.webp`, `banner_archviz_lighting.webp`, `banner_archviz_technology.webp` — the ArchViz collection pages
+
+Until a banner file exists, the page uses the section's cover image instead, so you can add them one by one.
+
 ## Team
 
 `site.team` is a list. Copy the whole block for a new person and change `name`, `role`, `photo`, `bio`, `facts` and `software`.
