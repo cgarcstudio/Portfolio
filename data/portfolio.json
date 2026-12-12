@@ -49,7 +49,7 @@
         "href": "division.html?id=courses"
       },
       "secondary": {
-        "label": "Browse 3D assets",
+        "label": "Find out More",
         "href": "#divisions"
       },
       "credit": {
@@ -59,7 +59,7 @@
     },
     "_note_home": "--- home ---",
     "home": {
-      "divisions_title": "What we make",
+      "divisions_title": "What we Create",
       "divisions_text": "Pick a studio. Each one has its own library, its own stores and its own way of working.",
       "about_button": "Read our story",
       "stores_title": "Where to buy",
@@ -253,6 +253,10 @@
           {
             "label": "Focus",
             "value": "Industrial design, architecture, prop art"
+          },
+          {
+            "label": "Architecture",
+            "value": "15 years"
           }
         ],
         "software_title": "Software",
