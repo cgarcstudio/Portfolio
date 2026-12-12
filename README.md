@@ -49,6 +49,13 @@ Until a banner file exists, the page uses the section's cover image instead, so 
 
 `site.team` is a list. The easiest way: open the editor (`tools/editor.html`) → **Site content → اعضای تیم** → «+ عضو جدید». By hand: copy the whole block for a new person and change `name`, `role`, `photo`, `bio`, `facts` and `software`. Without a photo the site shows the person's initials.
 
+## Google search
+
+- `sitemap.xml` lists every page for Google. The editor rewrites it on each save, so new products are added by themselves. If you edit `portfolio.json` by hand, open the editor and save once.
+- `robots.txt` lets search engines read the site, keeps `tools/` (the editor) out, and points to the sitemap.
+- Each page sets its own title, description, canonical address and breadcrumbs from the JSON text. `site.seo` holds the site address (`https://cgarc.xyz`), the home page description and the default share image; edit them in the editor under **Site content → جستجوی گوگل**.
+- Google Search Console: the domain `cgarc.xyz` is verified with a TXT record at Namecheap. Keep that record.
+
 ## Labels inside the JSON file
 
 JSON has no comments. Lines like `"_note": "--- ArchViz Lighting ---"` mark where each group starts; the site ignores them. Keep new items inside the right group, newest at the top: the home page shows the first four of each division.

@@ -84,6 +84,28 @@ async function writeData(text) {
     await w.write(text);
     await w.close();
 }
+/** sitemap.xml lists every page for Google; it is rewritten on each save */
+function sitemapXML(data) {
+    const site = data.site;
+    const base = String((site.seo && site.seo.url) || 'https://cgarc.xyz').replace(/\/+$/, '');
+    const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const urls = ['', 'about.html', ...site.divisions.map(d => `division.html?id=${d.id}`)];
+    const items = data.projects.filter(p => p && p.category && p.url);
+    items.filter(p => String(p.id).startsWith('cat_')).forEach(p => urls.push(p.url));
+    items.filter(p => !String(p.id).startsWith('cat_') && p.details && /^product\.html/.test(p.url)).forEach(p => urls.push(p.url));
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + [...new Set(urls)].map(u => `  <url><loc>${xmlEsc(base + '/' + u)}</loc></url>\n`).join('') + '</urlset>\n';
+}
+async function writeSitemap(data) {
+    try {
+        const xml = sitemapXML(data);
+        const h = await state.root.getFileHandle('sitemap.xml', { create: true });
+        if ((await (await h.getFile()).text()) === xml) return;
+        const w = await h.createWritable();
+        await w.write(xml);
+        await w.close();
+    } catch (e) { console.warn('sitemap not written', e); }
+}
 async function ensurePermission(handle, mode = 'readwrite') {
     if ((await handle.queryPermission({ mode })) === 'granted') return true;
     return (await handle.requestPermission({ mode })) === 'granted';
@@ -374,6 +396,7 @@ async function commit(next, note) {
         const previous = onDisk;
         await saveBackup(previous, note);
         await writeData(text);
+        await writeSitemap(next);
         state.data = next;
         state.loadedText = text;
         afterChange();
@@ -1316,6 +1339,12 @@ const CONTENT = [
             { path: 'site.nav', label: 'گزینه‌ها', type: 'pairs', keys: ['label', 'href'], labels: ['متن', 'لینک'], placeholders: ['About', 'about.html'], addLabel: '+ گزینه' },
             { type: 'row', fields: [{ path: 'site.nav_button.label', label: 'دکمه‌ی کنار منو — متن' }, { path: 'site.nav_button.href', label: 'لینک آن' }] }
         ] }
+    ] },
+    { key: 'seo', title: 'جستجوی گوگل', page: 'index.html', fields: [
+        { type: 'note', text: 'عنوان و توضیح هر صفحه خودکار از متن همان صفحه ساخته می‌شود. فایل <span class="ltr">sitemap.xml</span> هم با هر ذخیره خودکار به‌روز می‌شود.' },
+        { path: 'site.seo.url', label: 'آدرس سایت', help: 'بدون / در آخر. فقط اگر دامنه عوض شد تغییرش دهید.' },
+        { path: 'site.seo.description', label: 'توضیح صفحه‌ی اول در نتایج گوگل', type: 'textarea', rows: 3, help: 'حدود ۱۵۰ حرف، انگلیسی. زیر عنوان سایت در نتایج جستجو دیده می‌شود.' },
+        { path: 'site.seo.image', label: 'عکس پیش‌فرض اشتراک‌گذاری', type: 'image', help: 'وقتی لینک سایت در تلگرام، واتس‌اپ و… فرستاده می‌شود. افقی، حدود ۱۲۰۰×۶۳۰.' }
     ] },
     { key: 'labels', title: 'متن دکمه‌ها و برچسب‌ها', page: 'index.html', fields: [
         { type: 'note', text: 'متن‌های کوچکی که در همه‌ی صفحه‌ها تکرار می‌شوند.' },

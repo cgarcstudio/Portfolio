@@ -79,7 +79,12 @@ function makeHelpers(site, projects) {
 function renderHome(data, h) {
     const { site, profile } = data;
     const hero = site.hero;
-    document.title = `${site.brand.name} | ${site.divisions.map(d => d.name).join(', ')}`;
+    seo(site, {
+        title: `${site.brand.name} | ${site.divisions.map(d => d.name).join(', ')}`,
+        description: (site.seo && site.seo.description) || site.hero.text,
+        path: '',
+        schema: [organizationSchema(site), { '@context': 'https://schema.org', '@type': 'WebSite', name: site.brand.name, url: siteURL(site) + '/' }]
+    });
 
     // Hero video: falls back to the poster image if the file is missing
     const video = $('heroVideo');
@@ -152,7 +157,13 @@ function renderHome(data, h) {
    -------------------------------------------------------------------------- */
 function renderAbout(data) {
     const { site, profile } = data;
-    document.title = `${profile.about_title} | ${site.brand.name}`;
+    seo(site, {
+        title: `${profile.about_title} | ${site.brand.name}`,
+        description: site.about_page.intro || textOf((profile.about_sections || []).find(b => b.type === 'paragraph')?.content),
+        path: 'about.html',
+        image: site.about_page.banner || site.about_page.cover,
+        crumbs: [['About', 'about.html']]
+    });
     $('pageHero').innerHTML = Components.pageHero(
         { accent: site.about_page.accent, cover: site.about_page.cover, banner: site.about_page.banner }, profile.about_subtitle, site.about_page.intro);
     $('aboutStory').innerHTML = Components.richText(profile.about_sections);
@@ -168,7 +179,13 @@ function renderAbout(data) {
 function renderDivision(data, h) {
     const { site } = data;
     const d = h.division(params.get('id')) || site.divisions[0];
-    document.title = `${d.name} | ${site.brand.name}`;
+    seo(site, {
+        title: `${d.name} | ${site.brand.name}`,
+        description: d.description,
+        path: `division.html?id=${d.id}`,
+        image: d.cover,
+        crumbs: [[d.name, `division.html?id=${d.id}`]]
+    });
     document.body.style.setProperty('--accent', d.accent);
     $('pageHero').innerHTML = Components.pageHero(d, d.name, d.description);
     const items = h.items(d);
@@ -193,7 +210,14 @@ function renderCategory(data, h) {
     const d = h.divisionOfCategory(catId) || site.divisions.find(x => x.layout === 'collections');
     const collection = projects.find(p => p.id === `cat_${catId}`);
     const title = collection ? collection.title : catId;
-    document.title = `${title} | ${d.name} | ${site.brand.name}`;
+    const catModels = projects.filter(p => p.category === catId);
+    seo(site, {
+        title: `${title} | ${d.name} | ${site.brand.name}`,
+        description: `${title} 3D models for architectural visualization by ${site.brand.name}: ${catModels.slice(0, 6).map(p => p.title).join(', ')}${catModels.length > 6 ? ' and more' : ''}.`,
+        path: `category.html?id=${encodeURIComponent(catId)}`,
+        image: collection ? collection.image : d.cover,
+        crumbs: [[d.name, `division.html?id=${d.id}`], [title, `category.html?id=${encodeURIComponent(catId)}`]]
+    });
     document.body.style.setProperty('--accent', d.accent);
 
     const models = projects.filter(p => p.category === catId);
@@ -308,7 +332,16 @@ function renderProduct(data, h) {
     }
     const det = p.details;
     const d = h.divisionOfCategory(p.category) || site.divisions[0];
-    document.title = `${p.title} | ${site.brand.name}`;
+    const firstPara = (det.overview || []).find(b => b.type === 'paragraph');
+    const collection = projects.find(x => x.id === `cat_${p.category}`);
+    const path = p.url || `product.html?id=${encodeURIComponent(p.id)}`;
+    seo(site, {
+        title: `${p.title} | ${site.brand.name}`,
+        description: [det.page_subtitle, textOf(firstPara && firstPara.content) || `${p.title} by ${site.brand.name}.`].filter(Boolean).join(' — '),
+        path,
+        image: p.image,
+        crumbs: [[d.name, `division.html?id=${d.id}`], ...(collection ? [[collection.title, collection.url]] : []), [p.title, path]]
+    });
     document.body.style.setProperty('--accent', d.accent);
     const gallery = det.gallery && det.gallery.length ? det.gallery : [p.image];
     const list = (arr) => (arr || []).map(x => `<li>${x}</li>`).join('');
@@ -508,3 +541,72 @@ function initMenu() {
    -------------------------------------------------------------------------- */
 document.addEventListener('contextmenu', (e) => { if (e.target.closest('img, .product-stage, .qv-stage')) e.preventDefault(); });
 document.addEventListener('dragstart', (e) => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+
+/* --------------------------------------------------------------------------
+   Search engines: title, description, canonical address, share tags and
+   structured data for each page. The site address is site.seo.url.
+   -------------------------------------------------------------------------- */
+function siteURL(site) {
+    return String((site.seo && site.seo.url) || 'https://cgarc.xyz').replace(/\/+$/, '');
+}
+function absURL(site, path) {
+    if (!path) return siteURL(site) + '/';
+    return /^https?:/i.test(path) ? path : `${siteURL(site)}/${String(path).replace(/^\/+/, '')}`;
+}
+function textOf(html) {
+    const div = document.createElement('div');
+    div.innerHTML = String(html || '');
+    return div.textContent.replace(/\s+/g, ' ').trim();
+}
+function shorten(text, max = 160) {
+    text = textOf(text);
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max - 1);
+    return cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 30)).replace(/[\s,.;:—-]+$/, '') + '…';
+}
+function setHead(selector, create, attr, value) {
+    let el = document.head.querySelector(selector);
+    if (!el) { el = create(); document.head.appendChild(el); }
+    el.setAttribute(attr, value);
+}
+function setMeta(key, value, prop) {
+    const attr = prop ? 'property' : 'name';
+    setHead(`meta[${attr}="${key}"]`, () => { const m = document.createElement('meta'); m.setAttribute(attr, key); return m; }, 'content', value);
+}
+function organizationSchema(site) {
+    const c = site.contact || {};
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: site.brand.name,
+        url: siteURL(site) + '/',
+        logo: absURL(site, site.brand.logo || 'public/logo.png'),
+        ...(c.email ? { email: c.email } : {}),
+        sameAs: (c.socials || []).map(x => x.url).filter(u => /^https?:/i.test(u || ''))
+    };
+}
+function seo(site, { title, description, path, image, crumbs, schema }) {
+    const desc = shorten(description || (site.seo && site.seo.description) || '');
+    const url = absURL(site, path);
+    const img = absURL(site, image || (site.seo && site.seo.image) || 'public/image/hub/hero_poster.webp');
+    document.title = title;
+    if (desc) { setMeta('description', desc); setMeta('og:description', desc, true); }
+    setMeta('og:title', title, true);
+    setMeta('og:url', url, true);
+    setMeta('og:image', img, true);
+    setHead('link[rel="canonical"]', () => { const l = document.createElement('link'); l.rel = 'canonical'; return l; }, 'href', url);
+    const data = [...(schema || [])];
+    if (crumbs && crumbs.length) data.push({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [['Home', ''], ...crumbs].map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name: textOf(name), item: absURL(site, href) }))
+    });
+    document.querySelectorAll('script[data-seo]').forEach(x => x.remove());
+    data.forEach(obj => {
+        const sc = document.createElement('script');
+        sc.type = 'application/ld+json';
+        sc.dataset.seo = '';
+        sc.textContent = JSON.stringify(obj);
+        document.head.appendChild(sc);
+    });
+}

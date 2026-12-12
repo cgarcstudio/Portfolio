@@ -49,7 +49,7 @@
         "href": "division.html?id=courses"
       },
       "secondary": {
-        "label": "Find out More",
+        "label": "Browse 3D assets",
         "href": "#divisions"
       },
       "credit": {
@@ -59,7 +59,7 @@
     },
     "_note_home": "--- home ---",
     "home": {
-      "divisions_title": "What we Create",
+      "divisions_title": "What we make",
       "divisions_text": "Pick a studio. Each one has its own library, its own stores and its own way of working.",
       "about_button": "Read our story",
       "stores_title": "Where to buy",
@@ -253,10 +253,6 @@
           {
             "label": "Focus",
             "value": "Industrial design, architecture, prop art"
-          },
-          {
-            "label": "Architecture",
-            "value": "15 years"
           }
         ],
         "software_title": "Software",
@@ -296,6 +292,12 @@
       "banner": "public/image/banners/banner_about.webp",
       "accent": "#e59a19",
       "team_title": "The people behind CGArc"
+    },
+    "_note_seo": "--- Google search: site address, default description and share image ---",
+    "seo": {
+      "url": "https://cgarc.xyz",
+      "description": "CGArc Studio makes full-length Blender tutorials, game-ready 3D assets and photoreal ArchViz models.",
+      "image": "public/image/hub/hero_poster.webp"
     }
   },
   "profile": {
