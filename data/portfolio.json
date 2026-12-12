@@ -242,8 +242,8 @@
         "role": "Founder and CEO",
         "photo": "public/image/team/seid_abbasi.webp",
         "bio": [
-          "Saeid founded CGArc Studio to bring two worlds he loves under one roof: the precision of architecture and the imagination of game art.",
-          "His work grows out of industrial design, architecture and prop art, so every model starts with how a real object is built, used and worn. He has been teaching 3D since 2014, and the studio's courses follow the same rule as its assets: show the full production process, step by step, with nothing skipped."
+          "Saeid founded CGArc Studio ...",
+          "His work grows out of ..."
         ],
         "facts": [
           {
@@ -256,13 +256,24 @@
           }
         ],
         "software_title": "Software",
-        "software": [
-          "Blender",
-          "3ds Max",
-          "Substance 3D Painter",
-          "V-Ray",
-          "Corona Renderer"
-        ]
+        "software": [ "Blender", "3ds Max", "Substance 3D Painter", "V-Ray", "Corona Renderer" ]
+      },
+      {
+        "name": "Ali MahmoudAbadi",
+        "role": "3D Artist",
+        "photo": "public/image/team/ali_mahmoudabadi.webp",
+        "bio": [
+          "First paragraph about this person.",
+          "Second paragraph (optional)."
+        ],
+        "facts": [
+          {
+            "label": "Experience",
+            "value": "5 years"
+          }
+        ],
+        "software_title": "Software",
+        "software": [ "Blender", "ZBrush" ]
       }
     ],
     "_note_about_page": "--- about_page ---",
