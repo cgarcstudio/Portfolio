@@ -141,7 +141,7 @@ const Components = {
         const software = (m.software || []).map(x => `<li>${esc(x)}</li>`).join('');
         return `
             <article class="member">
-                <div class="member-photo"><img src="${esc(m.photo)}" alt="${esc(m.name)}" loading="lazy"></div>
+                <div class="member-photo" data-initials="${esc(String(m.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase())}">${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}" loading="lazy" onerror="this.remove()">` : ''}</div>
                 <div class="member-copy">
                     <h3 class="member-name">${esc(m.name)}</h3>
                     <p class="member-role">${esc(m.role)}</p>

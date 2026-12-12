@@ -2,6 +2,17 @@
 
 A static site (HTML, CSS, JavaScript). Every text, image and link comes from `data/portfolio.json`.
 
+## Product editor
+
+`tools/editor.html` adds, edits, reorders and removes products without touching the JSON by hand.
+
+1. Open it in **Chrome or Edge** (online at `/tools/editor.html`, or double-click the file).
+2. Choose the site folder (the one with `index.html`). It saves straight into `data/portfolio.json`.
+3. Put the product images in their folder first (e.g. `public/image/arch/products/kitchen/k19/`), then pick that folder in the form: every image in it is added in number order. A file named `cover.*` becomes the card image.
+4. Commit and push in GitHub Desktop as usual.
+
+Every save keeps the previous version under "Backups" (in that browser, last 40). The tool never talks to GitHub or the live site.
+
 ## Editing content
 
 - `site.hero` — headline, text, buttons, background video (`public/video/hero.mp4`) and the poster image shown while it loads.
@@ -16,7 +27,7 @@ Replace a file with a new one of the same name to update it:
 - `public/video/hero.mp4` — home page background video (keep it under about 6 MB)
 - `public/image/hub/hero_poster.webp` — still image shown while the video loads
 - `public/image/hub/division_courses.webp`, `division_gameassets.webp`, `division_archviz.webp`, `division_personal.webp` — the four panels under "What we make"
-- `public/image/team/seid_abbasi.webp` — team photo (each person in `site.team` has a `photo` path)
+- `public/image/team/saeid_abbasi.webp` — team photo, square (800 × 800) (each person in `site.team` has a `photo` path)
 
 ## Page banners
 
@@ -36,7 +47,7 @@ Until a banner file exists, the page uses the section's cover image instead, so 
 
 ## Team
 
-`site.team` is a list. Copy the whole block for a new person and change `name`, `role`, `photo`, `bio`, `facts` and `software`.
+`site.team` is a list. The easiest way: open the editor (`tools/editor.html`) → **Site content → اعضای تیم** → «+ عضو جدید». By hand: copy the whole block for a new person and change `name`, `role`, `photo`, `bio`, `facts` and `software`. Without a photo the site shows the person's initials.
 
 ## Labels inside the JSON file
 
